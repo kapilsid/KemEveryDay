@@ -1,6 +1,6 @@
 # Google Play release guide
 
-Everything Play Console asks for, with the answers that match what the app actually does today (version 0.1.0, version code 1).
+Everything Play Console asks for, with the answers that match version 1.0.1 (version code 2).
 
 ## 1. Create the upload key (once)
 
@@ -27,7 +27,7 @@ The release build uses R8 code shrinking and resource shrinking. Play Console al
 
 Use the EdBetter mobile privacy page: https://www.edbetter.uk/mobile-privacy/
 
-That page must name Kemistri Everyday (it currently lists Kemistri, Kromosome, 8K8tris and KraftyK8 Saga). It describes Firebase and AdMob, which this app does not include, so it helps to add a line that Kemistri Everyday contains no ads or analytics and stores progress only on the device. `docs/privacy-policy.html` has app-specific wording you can copy.
+That page must name Kemistri Everyday and disclose Firebase, Google AdMob and mediated ad partners. `docs/privacy-policy.html` has app-specific wording you can copy.
 
 ## 4. Store listing
 
@@ -39,7 +39,7 @@ That page must name Kemistri Everyday (it currently lists Kemistri, Kromosome, 8
 | App icon 512×512 | `app/src/main/playstore/listing-assets/icon_512.png` |
 | Feature graphic 1024×500 | `app/src/main/playstore/listing-assets/feature_graphic_1024x500.png` |
 | Phone screenshots (2–8) | `app/src/main/playstore/screenshots/1_home.png` … `5_streak_calendar.png` |
-| Release notes | `app/src/main/playstore/release-notes/0.1.0.txt` |
+| Release notes | `app/src/main/playstore/release-notes/1.0.1.txt` |
 
 Suggested category: **Education** (or Games › Educational). Default language: English (United Kingdom).
 
@@ -68,7 +68,7 @@ Tablet screenshots are only needed if you want the app featured on tablets; the 
 ## 6. Decision: target age groups
 
 - **13 and over (chosen):** keeps the app outside Google Play's Families policy requirements while the content review is finished.
-- **Including under-13s:** the app has no ads or data collection, so it is a good fit, but it must then meet the Families policy and Teacher Approved criteria and will get extra review.
+- **Including under-13s:** do not select this without first changing the ad configuration and completing the Families policy review.
 
 ## 7. Testing track
 
@@ -81,4 +81,27 @@ New personal developer accounts must run a **closed test with at least 12 tester
 
 ## AdMob IDs
 
-`app/build.gradle.kts` uses Google's test IDs. Set `admobReleaseAppId` and `admobReleaseInterstitialId` to the Kemistri Everyday AdMob app before publishing; `bundleRelease` refuses to build while the release values are test IDs. Make sure https://www.edbetter.uk/app-ads.txt lists the AdMob publisher line.
+Debug builds use Google's test IDs and release builds use the Kemistri Everyday production IDs. `bundleRelease` refuses to build if the release values are changed back to test IDs. Make sure https://www.edbetter.uk/app-ads.txt lists the AdMob, Unity, InMobi and Pangle authorized-seller lines shown by their dashboards.
+
+## Mediation launch checklist
+
+The app bundles Google Mobile Ads 25.5.0 plus the current compatible Unity, InMobi and Pangle adapters. Code integration alone does not turn on network demand. Before rollout:
+
+1. Create or select Kemistri Everyday in each provider dashboard and create an Android **interstitial bidding** placement.
+2. In AdMob, use the existing Kemistri Everyday interstitial mediation group and add these bidding mappings:
+   - Unity Ads: **Game ID + Placement ID**
+   - InMobi (SDK): **Account ID + Placement ID**
+   - Pangle US, KR and ROW: **App ID + Ad Placement ID** for every region you want to serve
+3. Add Unity Ads, InMobi and Pangle DSP to both the European regulations and US state regulations ad-partner lists in AdMob Privacy & messaging.
+4. Add every provider's personalized authorized-seller lines to `https://www.edbetter.uk/app-ads.txt`.
+5. Use Ad Inspector single-source testing for all three bidding sources, then disable provider test modes before production.
+
+Record the dashboard identifiers here before mapping them in AdMob (do not put API secrets in the repository):
+
+| Provider | Kemistri Everyday identifiers |
+| --- | --- |
+| Unity | Game ID: `800416898` · Interstitial Placement ID: `BP_Interstitial_Android` |
+| InMobi | Account ID: `911d552e2d904eaea89b0e63346b926c` · App Key: `10000249412` · Interstitial Placement ID: `10000860020` |
+| Pangle | App ID: `8923107` · Interstitial Ad Placement ID: `983810864` (`KE_Interstitial`) |
+
+Do not map Pangle placement `983785341` (`kemistri_interstitial_main`): it belongs to the main Kemistri app. Unity's Organization core ID `5774146496717` and Stats API Key are not required for the bidding mapping.

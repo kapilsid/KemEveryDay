@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+      InMobi brings Picasso's optional RemoteViews notification helper. Kemistri Everyday never
+      calls that helper or posts notifications, so requesting POST_NOTIFICATIONS would be both
+      unnecessary and misleading. Keep the suppression limited to the third-party class.
+    -->
+    <issue id="NotificationPermission">
+        <ignore regexp="com\.squareup\.picasso\.RemoteViewsAction\.NotificationAction" />
+    </issue>
+</lint>

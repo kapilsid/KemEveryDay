@@ -32,7 +32,7 @@ data class ScienceRunSnapshot(
     val date: LocalDate,
     val mysteryOffset: Int = 0,
     val totalScore: Int = 0,
-    val lives: Int = 3,
+    val lives: Int = ScienceMysteries.STARTING_LIVES,
     val solvedCount: Int = 0,
     val mysteryNumber: Int = 1,
     val visibleClues: Int = 1,

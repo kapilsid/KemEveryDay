@@ -95,6 +95,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -997,7 +998,7 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
     var solved by remember(mysteryOffset) { mutableStateOf(mysteryOffset == restoredRun.mysteryOffset && restoredRun.solved) }
     var revealed by remember(mysteryOffset) { mutableStateOf(mysteryOffset == restoredRun.mysteryOffset && restoredRun.revealed) }
     var message by remember(mysteryOffset) { mutableStateOf<String?>(null) }
-    val complete = solved || revealed
+    val complete by derivedStateOf { solved || revealed }
     val answerLength = mystery.normalizedAnswer.length
     fun saveRun(
         storedVisibleClues: Int = visibleClues,

@@ -14,6 +14,11 @@ class ChampionLimitsTest {
         assertEquals(1000, entry(molecule = 750, unique = 10, science = 250, solved = 3).score)
     }
 
+    @Test fun fiveLifeRulesPreserveThePreviousMaximumBonus() {
+        assertEquals(5, ScienceMysteries.STARTING_LIVES)
+        assertEquals(150, ScienceMysteries.STARTING_LIVES * ScienceMysteries.LIFE_BONUS)
+    }
+
     @Test fun realisticScoresAreAccepted() {
         assertTrue(ChampionLimits.isPlausible(entry(molecule = 750, unique = 10, science = 250, solved = 3)))
         assertTrue(ChampionLimits.isPlausible(entry(molecule = 0, unique = 0, science = 0, solved = 0)))

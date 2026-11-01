@@ -1,0 +1,117 @@
+<en-GB>
+Discover a new chemistry wonder every day!
+• Link atoms to build real molecules
+• Solve daily science mysteries—now with five lives
+• Explore the chemistry hidden in everyday life
+• Guess the daily element and grow your collection
+• Keep your streak and follow the Daily Champions leaderboard
+• Enjoy our refreshed home screen
+</en-GB>
+<de-DE>
+Entdecke jeden Tag ein neues Chemiewunder!
+• Verbinde Atome zu echten Molekülen
+• Löse tägliche Wissenschaftsrätsel – jetzt mit fünf Leben
+• Entdecke die Chemie im Alltag
+• Errate das Element des Tages und erweitere deine Sammlung
+• Halte deine Serie und folge der Rangliste „Tägliche Champions“
+• Freu dich auf unseren neu gestalteten Startbildschirm
+</de-DE>
+<es-ES>
+¡Descubre una nueva maravilla de la química cada día!
+• Une átomos para formar moléculas reales
+• Resuelve misterios científicos diarios, ahora con cinco vidas
+• Explora la química oculta en la vida cotidiana
+• Adivina el elemento del día y amplía tu colección
+• Mantén tu racha y sigue la clasificación Campeones del día
+• Disfruta de nuestra pantalla de inicio renovada
+</es-ES>
+<fr-FR>
+Découvre chaque jour une nouvelle merveille de la chimie !
+• Relie des atomes pour créer de vraies molécules
+• Résous les mystères scientifiques du jour avec cinq vies
+• Explore la chimie cachée dans la vie quotidienne
+• Devine l’élément du jour et agrandis ta collection
+• Entretiens ta série et suis le classement Champions du jour
+• Profite de notre nouvel écran d’accueil
+</fr-FR>
+<pt-BR>
+Descubra uma nova maravilha da química todos os dias!
+• Ligue átomos para formar moléculas reais
+• Resolva mistérios científicos diários, agora com cinco vidas
+• Explore a química escondida no dia a dia
+• Adivinhe o elemento do dia e aumente sua coleção
+• Mantenha sua sequência e acompanhe o ranking Campeões do Dia
+• Aproveite nossa tela inicial renovada
+</pt-BR>
+<id>
+Temukan keajaiban kimia baru setiap hari!
+• Hubungkan atom untuk membuat molekul nyata
+• Pecahkan misteri sains harian, kini dengan lima nyawa
+• Jelajahi kimia yang tersembunyi dalam kehidupan sehari-hari
+• Tebak unsur harian dan tambah koleksimu
+• Pertahankan rangkaianmu dan ikuti papan peringkat Juara Harian
+• Nikmati layar utama kami yang telah diperbarui
+</id>
+<tr-TR>
+Her gün yeni bir kimya harikası keşfet!
+• Gerçek moleküller oluşturmak için atomları birleştir
+• Günlük bilim gizemlerini artık beş canla çöz
+• Günlük yaşamda saklı kimyayı keşfet
+• Günün elementini tahmin et ve koleksiyonunu büyüt
+• Serini koru ve Günün Şampiyonları sıralamasını takip et
+• Yenilenen ana ekranın keyfini çıkar
+</tr-TR>
+<ru-RU>
+Каждый день открывай новое чудо химии!
+• Соединяй атомы и собирай настоящие молекулы
+• Разгадывай ежедневные научные загадки с пятью жизнями
+• Исследуй химию, скрытую в повседневной жизни
+• Угадывай элемент дня и пополняй коллекцию
+• Продолжай серию и следи за таблицей «Чемпионы дня»
+• Оцени обновлённый главный экран
+</ru-RU>
+<hi-IN>
+हर दिन केमिस्ट्री का एक नया कमाल खोजें!
+• परमाणुओं को जोड़कर असली अणु बनाएँ
+• पाँच लाइफ़ के साथ रोज़ की विज्ञान पहेलियाँ हल करें
+• रोज़मर्रा की ज़िंदगी में छिपी केमिस्ट्री खोजें
+• आज का तत्व पहचानें और अपना संग्रह बढ़ाएँ
+• अपनी स्ट्रीक बनाए रखें और डेली चैंपियंस लीडरबोर्ड देखें
+• नई होम स्क्रीन का आनंद लें
+</hi-IN>
+<fa>
+هر روز شگفتی تازه‌ای از شیمی کشف کن!
+• اتم‌ها را به هم وصل کن و مولکول‌های واقعی بساز
+• معماهای علمی روزانه را با پنج جان حل کن
+• شیمی پنهان در زندگی روزمره را کشف کن
+• عنصر روز را حدس بزن و مجموعه‌ات را بزرگ‌تر کن
+• روزهای پیاپی را حفظ کن و جدول قهرمانان روز را دنبال کن
+• از صفحهٔ اصلی تازه‌شده لذت ببر
+</fa>
+<ja-JP>
+毎日、新しい化学の不思議を発見しよう！
+• 原子をつないで本物の分子を作ろう
+• 5つのライフで毎日の科学ミステリーに挑戦
+• 日常生活に隠れた化学を探そう
+• 今日の元素を当ててコレクションを増やそう
+• 連続記録を伸ばし、デイリーチャンピオンをチェック
+• 新しくなったホーム画面を楽しもう
+</ja-JP>
+<zh-CN>
+每天发现一个新的化学奥秘！
+• 连接原子，组成真实的分子
+• 使用五次机会解决每日科学谜题
+• 探索日常生活中隐藏的化学
+• 猜出每日元素，丰富你的收藏
+• 保持连续记录，关注每日冠军排行榜
+• 体验焕然一新的主页
+</zh-CN>
+<yo-NG>
+Ṣàwárí ohun ìyanu tuntun nínú kẹ́mísírì lójoojúmọ́!
+• So àwọn átọ́ọ̀mù pọ̀ láti dá àwọn molecule gidi
+• Yanjú àwọn àdììtú sáyẹ́ǹsì ojoojúmọ́ pẹ̀lú ẹ̀mí márùn-ún
+• Ṣàwárí kẹ́mísírì tó farapamọ́ nínú ìgbésí ayé ojoojúmọ́
+• Gboju èròjà ọjọ́ náà kí o sì mú àkójọpọ̀ rẹ pọ̀
+• Pa ìtẹ̀síwájú rẹ mọ́ kí o sì tẹ̀lé tábìlì Àwọn Aṣáájú Ọjọ́
+• Gbádùn ojú ìbẹ̀rẹ̀ tuntun wa
+</yo-NG>

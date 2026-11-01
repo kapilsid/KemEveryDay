@@ -14,6 +14,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven {
+            // Required by the Google Pangle mediation adapter.
+            url = uri("https://artifact.bytedance.com/repository/pangle/")
+        }
     }
 }
 

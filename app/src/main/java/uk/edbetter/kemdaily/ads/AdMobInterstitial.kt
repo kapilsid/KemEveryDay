@@ -22,6 +22,7 @@ object AdMobInterstitial {
     private const val TAG = "AdMobInterstitial"
     private var interstitial: InterstitialAd? = null
     private var isLoading = false
+    private var retryAttempt = 0
     private var lastShownAt = 0L
 
     /** Leaving and re-opening a finished board should not show a second ad straight away. */
@@ -35,30 +36,32 @@ object AdMobInterstitial {
             requestParameters,
             {
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
-                    if (consentInformation.canRequestAds()) initializeAds(activity.applicationContext)
+                    if (consentInformation.canRequestAds()) initializeAds(activity)
                 }
             },
             {
-                if (consentInformation.canRequestAds()) initializeAds(activity.applicationContext)
+                if (consentInformation.canRequestAds()) initializeAds(activity)
             },
         )
     }
 
-    private fun initializeAds(context: Context) {
-        MobileAds.initialize(context) { load(context.applicationContext) }
+    private fun initializeAds(activity: Activity) {
+        MobileAds.initialize(activity.applicationContext) { load(activity) }
     }
 
-    fun load(context: Context) {
-        if (isLoading || interstitial != null) return
+    private fun load(activity: Activity) {
+        if (activity.isFinishing || activity.isDestroyed || isLoading || interstitial != null) return
         isLoading = true
         InterstitialAd.load(
-            context,
+            // Unity bidding requires an Activity context for interstitial loads.
+            activity,
             BuildConfig.ADMOB_INTERSTITIAL_ID,
             AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     interstitial = ad
                     isLoading = false
+                    retryAttempt = 0
                     Log.d(TAG, "Interstitial loaded")
                 }
 
@@ -66,9 +69,17 @@ object AdMobInterstitial {
                     interstitial = null
                     isLoading = false
                     Log.d(TAG, "Interstitial failed to load: ${error.message}")
+                    scheduleRetry(activity)
                 }
             },
         )
+    }
+
+    /** A transient no-fill or network error should not leave the app without an ad for the session. */
+    private fun scheduleRetry(activity: Activity) {
+        retryAttempt = (retryAttempt + 1).coerceAtMost(5)
+        val delayMs = (5_000L shl (retryAttempt - 1)).coerceAtMost(60_000L)
+        activity.window.decorView.postDelayed({ load(activity) }, delayMs)
     }
 
     /** True when the user is in a region (such as the UK or EEA) where Google requires a privacy options entry point. */
@@ -89,7 +100,7 @@ object AdMobInterstitial {
     fun show(activity: Activity, onFinished: () -> Unit) {
         val ad = interstitial
         if (ad == null || System.currentTimeMillis() - lastShownAt < MIN_INTERVAL_MS) {
-            load(activity.applicationContext)
+            load(activity)
             onFinished()
             return
         }
@@ -100,7 +111,7 @@ object AdMobInterstitial {
         fun continueOnce() {
             if (continued) return
             continued = true
-            load(activity.applicationContext)
+            load(activity)
             onFinished()
         }
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {

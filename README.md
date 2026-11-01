@@ -7,7 +7,7 @@ The application intentionally runs in portrait orientation. Its board, discovery
 ## Run in Android Studio
 
 1. Open the **`KemistriEveryday` folder itself** in Android Studio (not the parent `StudioProjects` folder).
-2. Allow the Gradle sync to finish. The project uses Android Gradle Plugin 9.4.0 with built-in Kotlin, Gradle 9.6.0, JDK 17, and compile SDK 36.
+2. Allow the Gradle sync to finish. The project uses Android Gradle Plugin 8.9.0, Gradle 8.11.1, JDK 17, and compile/target SDK 36.
 3. In **Settings › Build, Execution, Deployment › Build Tools › Gradle**, select Android Studio's embedded JDK 17 if no Gradle JDK is selected.
 4. Open **Tools › Device Manager** and start an API 36 phone. On this development machine, `Medium_Phone_API_36` is ready to use.
 5. Select the shared **Kemistri Everyday** run configuration and press Run. Android Studio will build, install, and open the default activity.
