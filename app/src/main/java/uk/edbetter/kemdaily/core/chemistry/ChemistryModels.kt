@@ -1,5 +1,8 @@
 package uk.edbetter.kemdaily.core.chemistry
 
+/** Shared cap: maximum atoms selectable in one molecule chain. Also used by the game engine. */
+const val MAX_SELECTION_ATOMS = 12
+
 data class Composition(val atoms: Map<String, Int>) {
     init {
         require(atoms.isNotEmpty()) { "A composition needs at least one atom" }
@@ -57,7 +60,7 @@ data class Substance(
 ) {
     /** Whether the current Molecule Hunt board can physically construct this composition. */
     val isPlayable: Boolean
-        get() = composition.atomCount in 2..7 && composition.atoms.keys.all { it in PLAYABLE_ELEMENT_SYMBOLS }
+        get() = composition.atomCount in 2..MAX_SELECTION_ATOMS && composition.atoms.keys.all { it in PLAYABLE_ELEMENT_SYMBOLS }
 }
 
 val PLAYABLE_ELEMENT_SYMBOLS = setOf("H", "O", "C", "N", "Na", "Cl", "K", "S", "Ca", "Mg", "Li", "F")

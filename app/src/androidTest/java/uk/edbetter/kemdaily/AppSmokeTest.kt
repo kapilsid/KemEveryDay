@@ -37,6 +37,13 @@ class AppSmokeTest {
     }
 
     @Test
+    fun scienceUncoveredOpens() {
+        composeRule.onNodeWithText("Science Uncovered").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("RUN SCORE", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+    }
+
+    @Test
     fun streakCalendarOpens() {
         composeRule.onNodeWithText("Streak").assertIsDisplayed().performClick()
         composeRule.onNodeWithText("Best streak").assertIsDisplayed()

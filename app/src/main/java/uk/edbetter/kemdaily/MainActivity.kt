@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Must run before the ViewModel first touches Firebase Auth or Firestore.
         AppCheckSetup.install(applicationContext)
+        KemistriAnalytics.init(applicationContext)
         enableEdgeToEdge()
         setContent { KemistriTheme { KemistriApp() } }
         AdMobInterstitial.initialize(this)

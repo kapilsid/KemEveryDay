@@ -1,6 +1,7 @@
 package uk.edbetter.kemdaily.core.game
 
 import uk.edbetter.kemdaily.core.chemistry.Composition
+import uk.edbetter.kemdaily.core.chemistry.MAX_SELECTION_ATOMS
 import uk.edbetter.kemdaily.core.chemistry.SubstanceCatalog
 
 object AtomConfig {
@@ -10,7 +11,7 @@ object AtomConfig {
         "Ca" to 1, "Mg" to 1, "Li" to 1, "F" to 1,
     )
     val caps = mapOf(
-        "H" to 8, "O" to 7, "C" to 5, "N" to 4,
+        "H" to 10, "O" to 7, "C" to 7, "N" to 4,
         "Na" to 2, "Cl" to 2, "K" to 2, "S" to 2,
         "Ca" to 2, "Mg" to 2, "Li" to 2, "F" to 2,
     )

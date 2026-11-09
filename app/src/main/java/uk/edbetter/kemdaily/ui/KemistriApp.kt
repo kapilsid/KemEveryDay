@@ -998,7 +998,7 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
     var solved by remember(mysteryOffset) { mutableStateOf(mysteryOffset == restoredRun.mysteryOffset && restoredRun.solved) }
     var revealed by remember(mysteryOffset) { mutableStateOf(mysteryOffset == restoredRun.mysteryOffset && restoredRun.revealed) }
     var message by remember(mysteryOffset) { mutableStateOf<String?>(null) }
-    val complete by derivedStateOf { solved || revealed }
+    val complete by remember(mysteryOffset) { derivedStateOf { solved || revealed } }
     val answerLength = mystery.normalizedAnswer.length
     fun saveRun(
         storedVisibleClues: Int = visibleClues,
@@ -1026,6 +1026,13 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                 runOver = storedRunOver,
             ),
         )
+    }
+    // Recover stuck saves: if all required letters are already guessed but solved wasn't persisted, mark solved now.
+    androidx.compose.runtime.LaunchedEffect(mysteryOffset, guessedLetters) {
+        if (!solved && !revealed && !runOver && mystery.normalizedAnswer.toSet().all { it in guessedLetters }) {
+            solved = true
+            saveRun(storedSolved = true)
+        }
     }
     val displayAnswer = buildString {
         mystery.answer.uppercase().forEach { character ->
@@ -1059,7 +1066,13 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                                 fontWeight = FontWeight.Black,
                                 fontSize = 13.sp,
                             )
-                            Text("${"♥".repeat(lives)}${"♡".repeat(3 - lives)}", color = Coral, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                            val displayedLives = lives.coerceIn(0, ScienceMysteries.STARTING_LIVES)
+                            Text(
+                                "${"♥".repeat(displayedLives)}${"♡".repeat(ScienceMysteries.STARTING_LIVES - displayedLives)}",
+                                color = Coral,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Black,
+                            )
                         }
                         Text(
                             stringResource(R.string.science_run_status, mysteryOffset + 1, todaysMysteries.size, savedBest),
@@ -1095,7 +1108,6 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                             fontWeight = FontWeight.Black,
                             fontSize = if (answerLength > 14) 20.sp else 25.sp,
                             textAlign = TextAlign.Center,
-                            maxLines = 2,
                             lineHeight = 30.sp,
                         )
                         Spacer(Modifier.height(5.dp))
@@ -2491,4 +2503,3 @@ private fun LanguagePickerDialog(
         },
     )
 }
-

@@ -2,6 +2,7 @@ package uk.edbetter.kemdaily.core.game
 
 import kotlin.math.roundToInt
 import uk.edbetter.kemdaily.core.chemistry.Composition
+import uk.edbetter.kemdaily.core.chemistry.MAX_SELECTION_ATOMS
 import uk.edbetter.kemdaily.core.chemistry.Recognition
 import uk.edbetter.kemdaily.core.chemistry.Substance
 import uk.edbetter.kemdaily.core.chemistry.SubstanceCatalog

@@ -51,7 +51,7 @@ class FormulaParserTest {
         assertTrue(SubstanceCatalog.all.count { it.isPlayable } >= 35)
         assertTrue(
             SubstanceCatalog.all.filter { it.isPlayable }.all {
-                it.composition.atomCount in 2..7 &&
+                it.composition.atomCount in 2..MAX_SELECTION_ATOMS &&
                     it.composition.atoms.keys.all(PLAYABLE_ELEMENT_SYMBOLS::contains)
             },
         )

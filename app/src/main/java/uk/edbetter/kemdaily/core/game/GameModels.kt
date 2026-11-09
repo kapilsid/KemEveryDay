@@ -1,12 +1,12 @@
 package uk.edbetter.kemdaily.core.game
 
+import uk.edbetter.kemdaily.core.chemistry.MAX_SELECTION_ATOMS
 import uk.edbetter.kemdaily.core.chemistry.Substance
 
 const val BOARD_SIZE = 5
 const val BOARD_CELLS = BOARD_SIZE * BOARD_SIZE
 const val STARTING_MOVES = 20
 const val MISSION_TARGET = 10
-const val MAX_SELECTION_ATOMS = 7
 /** Paid help per board; a board with no possible molecule is always reshuffled for free. */
 const val MAX_SHUFFLES = 1
 const val MAX_HINTS = 1

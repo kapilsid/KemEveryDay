@@ -3,6 +3,7 @@ package uk.edbetter.kemdaily.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import uk.edbetter.kemdaily.KemistriAnalytics
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -89,21 +90,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val seed = saved?.seed ?: if (mode == GameMode.DAILY) todaySeed else System.nanoTime()
         activeDailyDate = if (mode == GameMode.DAILY) today else null
         engine = GameEngine(seed, mode).also { saved?.let(it::restore) }
+        KemistriAnalytics.gameStarted(mode)
         publish()
         recordFinishedGame()
     }
 
     fun select(cell: Cell) { engine?.select(cell); publish() }
     fun clearSelection() { engine?.clear(); publish() }
-    fun hint() { engine?.hint(); publish() }
+    fun hint() { KemistriAnalytics.hintUsed(); engine?.hint(); publish() }
     fun shuffle() { engine?.shuffle(); publish() }
-    fun continueMission() { engine?.continueAfterMission(); publish(); recordFinishedGame() }
+    fun continueMission() {
+        val state = engine?.state
+        if (state != null) KemistriAnalytics.missionComplete(state.score, state.uniqueDiscoveries.size)
+        engine?.continueAfterMission(); publish(); recordFinishedGame()
+    }
     fun dismissDiscovery() { engine?.dismissDiscovery(); publish() }
     fun finish() { engine?.finish(); publish(); recordFinishedGame() }
 
     fun submit() {
-        when (val result = engine?.submit()) {
-            is SubmitResult.Accepted -> Unit
+        val result = engine?.submit()
+        if (result is SubmitResult.Accepted) {
+            KemistriAnalytics.formulaAccepted(result.discovery.substance.formula.length)
+        }
+        when (result) {
             is SubmitResult.PendingReview -> {
                 repository.recordPending(result.canonicalKey, result.formula)
                 _pending.value = repository.pending()
@@ -131,6 +140,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun recordElementGuess(symbol: String, correct: Boolean) {
+        KemistriAnalytics.elementGuess(symbol, correct)
         repository.recordElementGuess(ElementGuess(todayUtc(), symbol, correct))
         _elementGuesses.value = repository.elementGuesses()
     }
@@ -138,6 +148,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshDailyHistory() { _dailyHistory.value = repository.dailyHistory() }
 
     fun recordScienceBest(score: Int) {
+        KemistriAnalytics.scienceBest(score)
         repository.recordScienceBest(score)
         _scienceBestScore.value = repository.scienceBestScore()
     }
@@ -272,6 +283,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun recordFinishedGame() {
         val state = engine?.state ?: return
         if (state.phase == GamePhase.FINISHED) {
+            KemistriAnalytics.gameFinished(state.mode, state.score, state.uniqueDiscoveries.size, state.missionAchieved)
             repository.recordLeaderboard(state)
             _leaderboard.value = repository.leaderboard()
         }
