@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kemistri Everyday Challenge</title>
+<meta name="description" content="A friend has challenged you to beat their score on the Kemistri Everyday Daily Molecule Board.">
+<meta name="robots" content="noindex">
+<style>
+  :root { --sky:#e8faff; --navy:#082153; --panel:#ffffff; --line:#cfe3ea; --green:#09ae67; --button:#07834c; --coral:#f33d6b;
+          --muted:#4f6375; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:radial-gradient(circle at 30% 10%, #ffffff 0%, var(--sky) 60%); color:var(--navy);
+         font:16px/1.5 Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; padding:24px 16px; }
+  .card { width:100%; max-width:440px; background:var(--panel); border:1px solid var(--line);
+          border-radius:20px; padding:28px 24px; text-align:center; box-shadow:0 20px 50px rgba(8,33,83,.12); }
+  .brand { color:var(--green); font-weight:900; font-size:26px; letter-spacing:.3px; margin:0 0 4px; }
+  h1 { font-size:21px; margin:14px 0 6px; }
+  p { color:var(--muted); margin:6px 0; }
+  .score { font-size:56px; font-weight:900; color:var(--green); line-height:1.1; margin:10px 0 2px; }
+  .code { display:inline-block; margin:14px 0 4px; padding:8px 18px; border:2px dashed var(--green);
+          border-radius:12px; font-size:24px; font-weight:800; letter-spacing:2px; }
+  .btn { display:block; width:100%; margin-top:12px; padding:14px; border-radius:14px; font-weight:800;
+         font-size:16px; text-decoration:none; border:0; cursor:pointer; font-family:inherit; }
+  .primary { background:var(--button); color:#fff; }
+  .secondary { background:transparent; color:var(--green); border:2px solid var(--green); }
+  .steps { text-align:left; margin:18px 0 0; padding-left:20px; color:var(--muted); font-size:14px; }
+  .error { color:var(--coral); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">Kemistri Everyday</div>
+
+  <section id="challenge" class="hidden">
+    <h1>You've been challenged! 🧪</h1>
+    <p>Your friend scored</p>
+    <div class="score" id="score">–</div>
+    <p>on the <strong>Daily Molecule Board</strong> of <strong id="date">–</strong>. Can you beat it?</p>
+    <p id="time" class="hidden">Time to beat: <strong id="timeValue">0:00</strong><br>
+      <small>On the same score, the faster time wins.</small></p>
+    <div class="code" id="code">E000000-0</div>
+    <p>Your challenge code</p>
+
+    <a class="btn primary" id="open" href="#">Open in Kemistri Everyday</a>
+    <a class="btn secondary" id="store"
+       href="https://play.google.com/store/apps/details?id=uk.edbetter.kemdaily">Get Kemistri Everyday on Google Play</a>
+    <button class="btn secondary" id="copy" type="button">Copy code</button>
+
+    <ol class="steps">
+      <li>Install Kemistri Everyday if you don't have it yet (free).</li>
+      <li><span id="openStep">Tap <strong>Open in Kemistri Everyday</strong>, or open</span><span id="appStep" class="hidden">Open</span>
+          the app, tap <strong>Friend challenge</strong> on the home screen and enter the code.</li>
+      <li>Play the same board and beat the score!</li>
+    </ol>
+  </section>
+
+  <section id="invalid" class="hidden">
+    <h1 class="error">This challenge link doesn't look right</h1>
+    <p>Ask your friend to share it again from Kemistri Everyday.</p>
+    <a class="btn primary"
+       href="https://play.google.com/store/apps/details?id=uk.edbetter.kemdaily">Get Kemistri Everyday on Google Play</a>
+  </section>
+</main>
+<script>
+  (function () {
+    var STORE = "https://play.google.com/store/apps/details?id=uk.edbetter.kemdaily";
+    var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+                  "August", "September", "October", "November", "December"];
+    var MAX_SCORE = 2600; // 20 moves, as in the app
+    var raw = new URLSearchParams(location.search).get("c") || "";
+    // E + board date (yyMMdd, UTC) + score, then the optional play time in seconds.
+    var m = raw.toUpperCase().replace(/\s+/g, "").match(/^E(\d{2})(\d{2})(\d{2})-(\d{1,4})(?:-(\d{1,5}))?$/);
+    var year = m ? 2000 + parseInt(m[1], 10) : 0;
+    var month = m ? parseInt(m[2], 10) : 0;
+    var day = m ? parseInt(m[3], 10) : 0;
+    var score = m ? parseInt(m[4], 10) : -1;
+    var check = new Date(Date.UTC(year, month - 1, day));
+    var validDate = m && check.getUTCFullYear() === year && check.getUTCMonth() === month - 1 && check.getUTCDate() === day;
+    if (!m || !validDate || score > MAX_SCORE) {
+      document.getElementById("invalid").classList.remove("hidden");
+      return;
+    }
+    var seconds = m[5] ? parseInt(m[5], 10) : 0;
+    var code = "E" + m[1] + m[2] + m[3] + "-" + score + (seconds > 0 ? "-" + seconds : "");
+    if (seconds > 0) {
+      var ss = seconds % 60;
+      document.getElementById("timeValue").textContent =
+        Math.floor(seconds / 60) + ":" + (ss < 10 ? "0" : "") + ss;
+      document.getElementById("time").classList.remove("hidden");
+    }
+    document.getElementById("challenge").classList.remove("hidden");
+    document.getElementById("score").textContent = score;
+    document.getElementById("date").textContent = day + " " + MONTHS[month - 1] + " " + year;
+    document.getElementById("code").textContent = code;
+
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    var open = document.getElementById("open");
+    if (isAndroid) {
+      // Opens the app if installed; otherwise Chrome falls back to the Play Store.
+      open.href = "intent://challenge?c=" + code +
+        "#Intent;scheme=kemdaily;package=uk.edbetter.kemdaily;S.browser_fallback_url=" +
+        encodeURIComponent(STORE) + ";end";
+    } else {
+      // Friend challenges are in the Android app for now: make the store the main button.
+      open.classList.add("hidden");
+      document.getElementById("store").className = "btn primary";
+      document.getElementById("openStep").classList.add("hidden");
+      document.getElementById("appStep").classList.remove("hidden");
+    }
+
+    document.getElementById("copy").addEventListener("click", function () {
+      var btn = this;
+      var done = function () { btn.textContent = "Copied!"; };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(done, done);
+      } else {
+        done();
+      }
+    });
+  })();
+</script>
+</body>
+</html>
