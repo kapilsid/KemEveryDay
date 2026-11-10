@@ -44,8 +44,11 @@ sealed interface ChallengeDialog {
     data class Accept(val code: ChallengeCode, val source: String) : ChallengeDialog
 }
 
-/** How a finished Daily board compares with the accepted friend challenge. */
+/** How a finished board or Science run compares with the accepted friend challenge. */
 data class ChallengeResult(val target: ChallengeCode, val outcome: ChallengeCode.Outcome, val attempt: Int)
+
+/** Where an accepted challenge is played. */
+enum class ChallengePlay { DAILY_BOARD, PAST_BOARD, SCIENCE }
 
 data class SettingsState(val sound: Boolean, val vibration: Boolean, val reducedMotion: Boolean, val languageTag: String = "system")
 
@@ -89,6 +92,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val challengeDialog: StateFlow<ChallengeDialog?> = _challengeDialog.asStateFlow()
     private val _challengeResult = MutableStateFlow<ChallengeResult?>(null)
     val challengeResult: StateFlow<ChallengeResult?> = _challengeResult.asStateFlow()
+    private val _scienceChallengeResult = MutableStateFlow<ChallengeResult?>(null)
+    val scienceChallengeResult: StateFlow<ChallengeResult?> = _scienceChallengeResult.asStateFlow()
+    /** Science play clock: the slot being timed and when the interval started (elapsedRealtime). */
+    private var scienceClockSlot: String? = null
+    private var scienceClockStartedAt: Long = 0L
     /** Phase of the loaded game at the last publish, so a game is counted once when it becomes FINISHED. */
     private var lastPhase: GamePhase? = null
     /** Play-clock start (elapsedRealtime) while the board is on screen, or null when paused. */
@@ -189,41 +197,98 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun dismissChallengeDialog() { _challengeDialog.value = null }
 
     /**
-     * Makes [code] the active challenge. Returns the mode to play: today's board is the normal
-     * Daily board (so it still counts for streaks); an earlier date is played as a Friend challenge.
+     * Makes [code] the active challenge and says where to play it. Today's board is the normal
+     * Daily board (so it still counts for streaks); an earlier board is played as a Friend challenge.
+     * Science challenges always get their own run of that day's mysteries, so the daily run, its
+     * best score and Daily Champions are never touched.
      */
-    fun acceptChallenge(code: ChallengeCode, source: String): GameMode {
+    fun acceptChallenge(code: ChallengeCode, source: String): ChallengePlay {
         val today = todayUtc()
         repository.activeChallenge = code
-        repository.challengeBoardDate = code.date
         _challengeDialog.value = null
-        val mode = if (code.date == today) GameMode.DAILY else GameMode.CHALLENGE
-        freshStartMode = mode
-        KemistriAnalytics.challengeAccepted(code.score, code.hasTime, source, ChronoUnit.DAYS.between(code.date, today))
-        return mode
+        KemistriAnalytics.challengeAccepted(code.mode, code.score, code.hasTime, source, ChronoUnit.DAYS.between(code.date, today))
+        return when (code.mode) {
+            ChallengeCode.Mode.SCIENCE -> {
+                repository.challengeScienceDate = code.date
+                resetScienceChallengeRun(code.date)
+                ChallengePlay.SCIENCE
+            }
+            ChallengeCode.Mode.BOARD -> {
+                repository.challengeBoardDate = code.date
+                val mode = if (code.date == today) GameMode.DAILY else GameMode.CHALLENGE
+                freshStartMode = mode
+                if (mode == GameMode.DAILY) ChallengePlay.DAILY_BOARD else ChallengePlay.PAST_BOARD
+            }
+        }
     }
 
     /** The challenge this finished Daily or Friend challenge game can send, or null. */
     fun challengeFor(state: GameState): ChallengeCode? {
         val date = activeDailyDate ?: return null
         if (state.mode == GameMode.STANDARD || state.phase != GamePhase.FINISHED || state.score <= 0) return null
-        return ChallengeCode.of(date, state.score, (state.elapsedMillis / 1000).toInt())
+        return ChallengeCode.of(ChallengeCode.Mode.BOARD, date, state.score, state.uniqueDiscoveries.size, (state.elapsedMillis / 1000).toInt())
     }
 
-    fun challengeShared(code: ChallengeCode) = KemistriAnalytics.challengeShared(code.score, code.hasTime)
+    fun challengeShared(code: ChallengeCode) = KemistriAnalytics.challengeShared(code.mode, code.score, code.hasTime)
 
+    /** Called once per finished board: [publish] only calls it on the change to FINISHED. */
     private fun recordChallengeAttempt(state: GameState) {
         val target = repository.activeChallenge ?: return
-        if (state.mode == GameMode.STANDARD || state.seed != target.seed) return
+        if (target.mode != ChallengeCode.Mode.BOARD || state.mode == GameMode.STANDARD || state.seed != target.seed) return
+        _challengeResult.value = recordAttempt(target, state.score, state.uniqueDiscoveries.size, (state.elapsedMillis / 1000).toInt())
+    }
+
+    private fun recordAttempt(target: ChallengeCode, score: Int, count: Int, seconds: Int): ChallengeResult {
         val attempt = repository.recordChallengeAttempt()
-        val outcome = ChallengeCode.compare(state.score, (state.elapsedMillis / 1000).toInt(), target.score, target.seconds)
-        _challengeResult.value = ChallengeResult(target, outcome, attempt)
-        KemistriAnalytics.challengeResult(target.score, state.score, attempt, outcome.name.lowercase())
-        // A beaten challenge is finished. An untimed tie is final too (it cannot be won on time);
-        // a timed tie stays open so the player can still win on speed.
-        if (outcome == ChallengeCode.Outcome.BEATEN || (outcome == ChallengeCode.Outcome.TIED && !target.hasTime)) {
-            repository.activeChallenge = null
+        val outcome = target.compare(score, count, seconds)
+        KemistriAnalytics.challengeResult(target.mode, target.score, score, attempt, outcome.name.lowercase())
+        // Only a win, or a tie nothing could beat, ends the challenge; otherwise the player can try again.
+        if (target.isFinishedBy(outcome)) repository.activeChallenge = null
+        return ChallengeResult(target, outcome, attempt)
+    }
+
+    // ---- Science Uncovered runs (daily, or a Friend challenge) ------------
+
+    private fun scienceSlot(challenge: Boolean) =
+        if (challenge) LocalRepository.SCIENCE_CHALLENGE else LocalRepository.SCIENCE_DAILY
+
+    private fun resetScienceChallengeRun(date: LocalDate) {
+        repository.saveScienceRun(ScienceRunSnapshot(date), LocalRepository.SCIENCE_CHALLENGE)
+        repository.setScienceTime(LocalRepository.SCIENCE_CHALLENGE, date, 0L)
+        _scienceChallengeResult.value = null
+    }
+
+    /** Starts the Science Friend challenge run again from its first mystery. */
+    fun restartScienceChallenge() {
+        resetScienceChallengeRun(repository.challengeScienceDate ?: todayUtc())
+    }
+
+    /** The Science screen is visible: play time runs while its run is not over. */
+    fun resumeScienceClock(challenge: Boolean) {
+        flushScienceClock()
+        scienceClockSlot = scienceSlot(challenge)
+        scienceClockStartedAt = SystemClock.elapsedRealtime()
+    }
+
+    fun pauseScienceClock() { flushScienceClock(); scienceClockSlot = null }
+
+    private fun flushScienceClock() {
+        val slot = scienceClockSlot ?: return
+        val now = SystemClock.elapsedRealtime()
+        val run = repository.peekScienceRun(slot)
+        if (run != null && !run.runOver) {
+            repository.setScienceTime(slot, run.date, repository.scienceTime(slot, run.date) + (now - scienceClockStartedAt))
         }
+        scienceClockStartedAt = now
+    }
+
+    private fun scienceSeconds(run: ScienceRunSnapshot, challenge: Boolean): Int =
+        (repository.scienceTime(scienceSlot(challenge), run.date) / 1000).toInt()
+
+    /** The challenge a finished Science run can send, or null. */
+    fun scienceChallengeFor(run: ScienceRunSnapshot, challenge: Boolean): ChallengeCode? {
+        if (!run.runOver || run.totalScore <= 0) return null
+        return ChallengeCode.of(ChallengeCode.Mode.SCIENCE, run.date, run.totalScore, run.solvedCount, scienceSeconds(run, challenge))
     }
 
     fun submit() {
@@ -275,12 +340,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _scienceBestScore.value = repository.scienceBestScore()
     }
 
-    fun loadScienceRun(): ScienceRunSnapshot = repository.scienceRun(todayUtc())
+    fun loadScienceRun(challenge: Boolean = false): ScienceRunSnapshot =
+        if (challenge) repository.scienceRun(repository.challengeScienceDate ?: todayUtc(), LocalRepository.SCIENCE_CHALLENGE)
+        else repository.scienceRun(todayUtc())
 
-    fun saveScienceRun(run: ScienceRunSnapshot) {
-        repository.saveScienceRun(run)
-        _scienceLeaderboard.value = repository.scienceLeaderboard()
-        if (run.runOver) submitDailyChampions()
+    fun saveScienceRun(run: ScienceRunSnapshot, challenge: Boolean = false) {
+        val slot = scienceSlot(challenge)
+        // Count play time up to this answer before the run can end.
+        if (scienceClockSlot == slot) flushScienceClock()
+        // The stored run tells whether this save is the one that ends it, so a recreated screen
+        // re-saving a finished run never records the attempt twice.
+        val wasOver = repository.peekScienceRun(slot)?.let { it.date == run.date && it.runOver } ?: false
+        repository.saveScienceRun(run, slot)
+        if (!challenge) {
+            _scienceLeaderboard.value = repository.scienceLeaderboard()
+            if (run.runOver) submitDailyChampions()
+            return
+        }
+        val target = repository.activeChallenge
+        if (run.runOver && !wasOver && target != null && target.mode == ChallengeCode.Mode.SCIENCE && target.date == run.date) {
+            _scienceChallengeResult.value = recordAttempt(target, run.totalScore, run.solvedCount, scienceSeconds(run, true))
+        }
     }
 
     fun refreshScienceLeaderboard() {

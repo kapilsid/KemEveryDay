@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Friend challenges on the Daily Molecule Board. -->
+<!-- Friend challenges: Daily Molecule Board and Science Uncovered. -->
 <resources>
     <string name="challenge_button">Arkadaşına meydan oku</string>
-    <string name="challenge_share_message">Kemistri Everyday Günlük Molekül Tahtası\'nda %2$s tarihinde %1$d puan aldım. Beni geçebilir misin? 🧪\n\nMeydan okumayı kabul et: %3$s\nYa da Kemistri Everyday\'de %4$s kodunu gir: Ana sayfa → Arkadaş meydan okuması.</string>
+    <string name="challenge_share_board">Kemistri Everyday Günlük Molekül Tahtası\'nda %3$s tarihinde %1$d puan aldım (bulunan molekül: %2$d). Beni geçebilir misin? 🧪\n\nMeydan okumayı kabul et: %4$s\nYa da Kemistri Everyday\'de %5$s kodunu gir: Ana sayfa → Arkadaş meydan okuması.</string>
+    <string name="challenge_share_science">Kemistri Everyday Bilim Çözülüyor\'da %3$s tarihli gizemlerle %1$d puan aldım (çözülen gizem: %2$d). Beni geçebilir misin? 🔬\n\nMeydan okumayı kabul et: %4$s\nYa da Kemistri Everyday\'de %5$s kodunu gir: Ana sayfa → Arkadaş meydan okuması.</string>
     <string name="challenge_menu_title">Arkadaş meydan okuması</string>
     <string name="challenge_menu_subtitle">Bir arkadaşının gönderdiği kodu gir</string>
     <string name="challenge_enter_title">Meydan okuma kodunu gir</string>
     <string name="challenge_enter_message">Arkadaşının mesajındaki kodu yaz.</string>
-    <string name="challenge_enter_hint">ör. E261110-245</string>
-    <string name="challenge_invalid">Bu kod doğru görünmüyor. Kodlar E261110-245 gibi görünür.</string>
+    <string name="challenge_enter_hint">ör. EM261110-245-8</string>
+    <string name="challenge_invalid">Bu kod doğru görünmüyor. Kodlar EM261110-245-8 gibi görünür.</string>
     <string name="challenge_accept_title">Meydan okuma kabul edildi!</string>
-    <string name="challenge_accept_message">%2$s tarihli Günlük Molekül Tahtası\'nda %1$s skorunu geç.</string>
+    <string name="challenge_accept_board">%2$s tarihli Günlük Molekül Tahtası\'nda %1$s skorunu geç.</string>
+    <string name="challenge_accept_science">%2$s tarihli gizemlerle Bilim Çözülüyor\'da %1$s skorunu geç.</string>
+    <string name="challenge_count_board">Geçilecek bulunan molekül sayısı: %1$d (puanlar eşitse sayılır)</string>
+    <string name="challenge_count_science">Geçilecek çözülen gizem sayısı: %1$d (puanlar eşitse sayılır)</string>
     <string name="challenge_past_note">O günün tahtasını oynayacaksın. Serine sayılmaz.</string>
+    <string name="challenge_separate_note_science">O günün üç gizemini ayrı bir turda oynayacaksın. Bu tur serine, en iyi skoruna veya Daily Champions\'a sayılmaz.</string>
     <string name="challenge_play">Oyna</string>
     <string name="challenge_beaten">🏆 Meydan okuma %2$d. denemede kazanıldı (%1$s)!</string>
     <string name="challenge_tied">Meydan okuma %2$d. denemede berabere (%1$s)</string>
     <string name="challenge_to_beat">Deneme %1$d: %2$s skorunu geç</string>
-    <string name="challenge_tied_time">%1$s ile aynı puan: kazanmak için daha hızlı ol! (deneme %2$d)</string>
+    <string name="challenge_tied_time">%1$s ile berabere: kazanmak için daha hızlı ol! (deneme %2$d)</string>
     <string name="challenge_target_time">%2$s içinde %1$d</string>
-    <string name="challenge_time_note">Geçilecek süre: %1$s (puanlar eşitse daha hızlı süre kazanır)</string>
+    <string name="challenge_time_note">Geçilecek süre: %1$s (diğer her şey eşitse daha hızlı süre kazanır)</string>
 </resources>

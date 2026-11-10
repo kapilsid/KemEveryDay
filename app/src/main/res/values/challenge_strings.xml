@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Friend challenges on the Daily Molecule Board. -->
+<!-- Friend challenges: Daily Molecule Board and Science Uncovered. -->
 <resources>
     <string name="challenge_button">Challenge a friend</string>
-    <string name="challenge_share_message">I scored %1$d on the Kemistri Everyday Daily Molecule Board for %2$s. Can you beat me? 🧪\n\nTake the challenge: %3$s\nOr enter code %4$s in Kemistri Everyday: Home → Friend challenge.</string>
+    <string name="challenge_share_board">I scored %1$d on the Kemistri Everyday Daily Molecule Board for %3$s (molecules found: %2$d). Can you beat me? 🧪\n\nTake the challenge: %4$s\nOr enter code %5$s in Kemistri Everyday: Home → Friend challenge.</string>
+    <string name="challenge_share_science">I scored %1$d in Kemistri Everyday Science Uncovered with the mysteries of %3$s (mysteries solved: %2$d). Can you beat me? 🔬\n\nTake the challenge: %4$s\nOr enter code %5$s in Kemistri Everyday: Home → Friend challenge.</string>
     <string name="challenge_menu_title">Friend challenge</string>
     <string name="challenge_menu_subtitle">Enter a code a friend sent you</string>
     <string name="challenge_enter_title">Enter challenge code</string>
     <string name="challenge_enter_message">Type the code from your friend\'s message.</string>
-    <string name="challenge_enter_hint">e.g. E261110-245</string>
-    <string name="challenge_invalid">That code doesn\'t look right. Codes look like E261110-245.</string>
+    <string name="challenge_enter_hint">e.g. EM261110-245-8</string>
+    <string name="challenge_invalid">That code doesn\'t look right. Codes look like EM261110-245-8.</string>
     <string name="challenge_accept_title">Challenge accepted!</string>
-    <string name="challenge_accept_message">Beat %1$s on the Daily Molecule Board of %2$s.</string>
+    <string name="challenge_accept_board">Beat %1$s on the Daily Molecule Board of %2$s.</string>
+    <string name="challenge_accept_science">Beat %1$s in Science Uncovered with the mysteries of %2$s.</string>
+    <string name="challenge_count_board">Molecules found to beat: %1$d (counts when the scores are equal)</string>
+    <string name="challenge_count_science">Mysteries solved to beat: %1$d (counts when the scores are equal)</string>
     <string name="challenge_past_note">You\'ll play the board from that day. It doesn\'t count towards your streak.</string>
+    <string name="challenge_separate_note_science">You\'ll play that day\'s three mysteries in a separate run. It doesn\'t count towards your streak, best score or Daily Champions.</string>
     <string name="challenge_play">Play</string>
     <string name="challenge_beaten">🏆 Challenge beaten (%1$s) on attempt %2$d!</string>
     <string name="challenge_tied">Challenge tied (%1$s) on attempt %2$d</string>
     <string name="challenge_to_beat">Attempt %1$d: beat %2$s</string>
-    <string name="challenge_tied_time">Same score as %1$s: be faster to win! (attempt %2$d)</string>
+    <string name="challenge_tied_time">Tied with %1$s: be faster to win! (attempt %2$d)</string>
     <string name="challenge_target_time">%1$d in %2$s</string>
-    <string name="challenge_time_note">Time to beat: %1$s (on the same score, the faster time wins)</string>
+    <string name="challenge_time_note">Time to beat: %1$s (if everything else is equal, the faster time wins)</string>
 </resources>

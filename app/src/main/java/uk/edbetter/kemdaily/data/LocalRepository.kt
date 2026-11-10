@@ -60,6 +60,12 @@ data class ScienceLeaderboardEntry(
  * replaced by Room without coupling the chemistry or game engines to Android.
  */
 class LocalRepository(context: Context) {
+    companion object {
+        /** Storage slots for Science Uncovered runs. */
+        const val SCIENCE_DAILY = "science_run_v1"
+        const val SCIENCE_CHALLENGE = "science_challenge_run_v1"
+    }
+
     private val prefs = context.getSharedPreferences("kemistri_everyday", Context.MODE_PRIVATE)
 
     init {
@@ -210,8 +216,9 @@ class LocalRepository(context: Context) {
         if (score > scienceBestScore()) prefs.edit().putInt("science_uncovered_best", score).apply()
     }
 
-    fun scienceRun(date: LocalDate): ScienceRunSnapshot {
-        val encoded = prefs.getString("science_run_v1", null)
+    /** The stored run in [slot] whatever its date, or null. */
+    fun peekScienceRun(slot: String = SCIENCE_DAILY): ScienceRunSnapshot? {
+        val encoded = prefs.getString(slot, null)
         val restored = encoded?.split(';')?.takeIf { it.size == 13 }?.let { fields ->
             runCatching {
                 ScienceRunSnapshot(
@@ -231,11 +238,18 @@ class LocalRepository(context: Context) {
                 )
             }.getOrNull()
         }
-        if (restored?.date == date) return restored
-        return ScienceRunSnapshot(date).also(::saveScienceRun)
+        return restored
     }
 
-    fun saveScienceRun(run: ScienceRunSnapshot) {
+    /** The run for [date] in [slot]; a run from another date is replaced by a fresh one. */
+    fun scienceRun(date: LocalDate, slot: String = SCIENCE_DAILY): ScienceRunSnapshot {
+        val restored = peekScienceRun(slot)
+        if (restored?.date == date) return restored
+        return ScienceRunSnapshot(date).also { saveScienceRun(it, slot) }
+    }
+
+    /** Daily runs feed the Science best and history; Friend challenge runs ([SCIENCE_CHALLENGE]) do not. */
+    fun saveScienceRun(run: ScienceRunSnapshot, slot: String = SCIENCE_DAILY) {
         val encoded = listOf(
             run.date,
             run.mysteryOffset,
@@ -251,8 +265,8 @@ class LocalRepository(context: Context) {
             run.revealed,
             run.runOver,
         ).joinToString(";")
-        prefs.edit().putString("science_run_v1", encoded).apply()
-        if (run.runOver) recordScienceLeaderboard(run)
+        prefs.edit().putString(slot, encoded).apply()
+        if (run.runOver && slot == SCIENCE_DAILY) recordScienceLeaderboard(run)
     }
 
     fun scienceLeaderboard(): List<ScienceLeaderboardEntry> = prefs.getString("science_leaderboard_v1", null)
@@ -323,6 +337,21 @@ class LocalRepository(context: Context) {
     var challengeBoardDate: LocalDate?
         get() = prefs.getString("challenge_board_date", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         set(value) { prefs.edit().putString("challenge_board_date", value?.toString()).apply() }
+
+    /** UTC date of the mysteries the Science Friend challenge run plays. */
+    var challengeScienceDate: LocalDate?
+        get() = prefs.getString("challenge_science_date", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        set(value) { prefs.edit().putString("challenge_science_date", value?.toString()).apply() }
+
+    /** Play time of the run in [slot] for [date]; time stored for another date reads as 0. */
+    fun scienceTime(slot: String, date: LocalDate): Long {
+        val parts = prefs.getString("${slot}_time", null)?.split(',') ?: return 0L
+        return if (parts.size == 2 && parts[0] == date.toString()) parts[1].toLongOrNull() ?: 0L else 0L
+    }
+
+    fun setScienceTime(slot: String, date: LocalDate, millis: Long) {
+        prefs.edit().putString("${slot}_time", "$date,$millis").apply()
+    }
 
     /** Counts one more finished attempt at the active challenge and returns the new total. */
     fun recordChallengeAttempt(): Int {

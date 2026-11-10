@@ -189,6 +189,7 @@ private object Routes {
     const val Home = "home"
     const val Daily = "daily"
     const val Challenge = "challenge"
+    const val ScienceChallenge = "science_challenge"
     const val DailyHistory = "daily_history"
     const val Science = "science"
     const val Fact = "fact"
@@ -224,6 +225,7 @@ fun KemistriApp(viewModel: MainViewModel = viewModel()) {
         }
         composable(Routes.DailyHistory) { DailyHistoryScreen(nav, viewModel) }
         composable(Routes.Science) { ScienceUncoveredScreen(nav, viewModel) }
+        composable(Routes.ScienceChallenge) { ScienceUncoveredScreen(nav, viewModel, challenge = true) }
         composable(Routes.Fact) { FactScreen(nav) }
         composable(Routes.Element) { ElementOfDayScreen(nav, viewModel) }
         composable(Routes.Leaderboard) { LeaderboardScreen(nav, viewModel) }
@@ -232,8 +234,13 @@ fun KemistriApp(viewModel: MainViewModel = viewModel()) {
     }
     }
     }
-    FriendChallengeDialog(viewModel) { mode ->
-        nav.navigate(if (mode == GameMode.DAILY) Routes.Daily else Routes.Challenge) { popUpTo(Routes.Home) }
+    FriendChallengeDialog(viewModel) { play ->
+        val route = when (play) {
+            ChallengePlay.DAILY_BOARD -> Routes.Daily
+            ChallengePlay.PAST_BOARD -> Routes.Challenge
+            ChallengePlay.SCIENCE -> Routes.ScienceChallenge
+        }
+        nav.navigate(route) { popUpTo(Routes.Home) }
     }
 }
 
@@ -1028,7 +1035,11 @@ private fun challengeTimeNote(context: Context, code: ChallengeCode): String =
     if (code.hasTime) "\n" + context.getString(R.string.challenge_time_note, ChallengeCode.formatTime(code.seconds)) else ""
 
 private fun shareChallenge(context: Context, code: ChallengeCode, viewModel: MainViewModel) {
-    val text = context.getString(R.string.challenge_share_message, code.score, challengeDate(context, code), code.url, code.code) +
+    val message = when (code.mode) {
+        ChallengeCode.Mode.BOARD -> R.string.challenge_share_board
+        ChallengeCode.Mode.SCIENCE -> R.string.challenge_share_science
+    }
+    val text = context.getString(message, code.score, code.count, challengeDate(context, code), code.url, code.code) +
         challengeTimeNote(context, code)
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
@@ -1042,7 +1053,7 @@ private fun shareChallenge(context: Context, code: ChallengeCode, viewModel: Mai
 
 /** The code box (Home → Friend challenge, or a broken link) and the "Challenge accepted!" dialog. */
 @Composable
-private fun FriendChallengeDialog(viewModel: MainViewModel, play: (GameMode) -> Unit) {
+private fun FriendChallengeDialog(viewModel: MainViewModel, play: (ChallengePlay) -> Unit) {
     val dialog by viewModel.challengeDialog.collectAsStateWithLifecycle()
     val context = LocalContext.current
     when (val current = dialog) {
@@ -1077,19 +1088,29 @@ private fun FriendChallengeDialog(viewModel: MainViewModel, play: (GameMode) -> 
         }
         is ChallengeDialog.Accept -> {
             val code = current.code
-            val pastBoard = code.date != viewModel.todayUtc()
+            val science = code.mode == ChallengeCode.Mode.SCIENCE
+            val pastBoard = !science && code.date != viewModel.todayUtc()
             AlertDialog(
                 onDismissRequest = viewModel::dismissChallengeDialog,
                 icon = { Icon(Icons.Default.EmojiEvents, null, tint = Gold, modifier = Modifier.size(48.dp)) },
                 title = { Text(stringResource(R.string.challenge_accept_title), fontWeight = FontWeight.Black) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.challenge_accept_message, challengeTargetText(code), challengeDate(context, code)))
+                        Text(
+                            stringResource(
+                                if (science) R.string.challenge_accept_science else R.string.challenge_accept_board,
+                                challengeTargetText(code), challengeDate(context, code),
+                            ),
+                        )
+                        Text(
+                            stringResource(if (science) R.string.challenge_count_science else R.string.challenge_count_board, code.count),
+                            fontSize = 13.sp, color = Navy.copy(alpha = .7f),
+                        )
                         if (code.hasTime) {
                             Text(stringResource(R.string.challenge_time_note, ChallengeCode.formatTime(code.seconds)), fontSize = 13.sp, color = Navy.copy(alpha = .7f))
                         }
-                        if (pastBoard) {
-                            Text(stringResource(R.string.challenge_past_note), fontSize = 13.sp, color = Navy.copy(alpha = .7f))
+                        if (pastBoard || science) {
+                            Text(stringResource(if (science) R.string.challenge_separate_note_science else R.string.challenge_past_note), fontSize = 13.sp, color = Navy.copy(alpha = .7f))
                         }
                     }
                 },
@@ -1124,11 +1145,19 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 }
 
 @Composable
-private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewModel) {
+private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewModel, challenge: Boolean = false) {
     val leave = rememberLeaveWithAd(nav)
     val context = LocalContext.current
     val savedBest by viewModel.scienceBestScore.collectAsStateWithLifecycle()
-    val restoredRun = remember { viewModel.loadScienceRun() }
+    val restoredRun = remember { viewModel.loadScienceRun(challenge) }
+    val scienceChallengeResult by viewModel.scienceChallengeResult.collectAsStateWithLifecycle()
+    // A Friend challenge run never changes the Science best score.
+    fun recordBest(score: Int) { if (!challenge) viewModel.recordScienceBest(score) }
+    // Play time (a friend-challenge tie-breaker) runs only while this screen is resumed.
+    LifecycleResumeEffect(viewModel, challenge) {
+        viewModel.resumeScienceClock(challenge)
+        onPauseOrDispose { viewModel.pauseScienceClock() }
+    }
     val todaysMysteries = remember { ScienceMysteries.forDay(restoredRun.date) }
     var mysteryOffset by remember { mutableStateOf(restoredRun.mysteryOffset) }
     var totalScore by remember { mutableStateOf(restoredRun.totalScore) }
@@ -1172,6 +1201,7 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                 revealed = storedRevealed,
                 runOver = storedRunOver,
             ),
+            challenge,
         )
     }
     // Recover stuck saves: if all required letters are already guessed but solved wasn't persisted, mark solved now.
@@ -1192,7 +1222,10 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
         }
     }.trim()
 
-    Scaffold(topBar = { AppBar(stringResource(R.string.home_science_title), leave) }, containerColor = Color(0xFFF4F7FB)) { padding ->
+    Scaffold(
+        topBar = { AppBar(stringResource(if (challenge) R.string.challenge_menu_title else R.string.home_science_title), leave) },
+        containerColor = Color(0xFFF4F7FB),
+    ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),
@@ -1311,7 +1344,7 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                                                         val updatedScore = totalScore + points
                                                         totalScore = updatedScore
                                                         solvedCount++
-                                                        viewModel.recordScienceBest(updatedScore)
+                                                        recordBest(updatedScore)
                                                         saveRun(storedGuessedLetters = updatedGuesses, storedSolved = true)
                                                     } else {
                                                         saveRun(storedGuessedLetters = updatedGuesses)
@@ -1324,7 +1357,7 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                                                     if (remainingLives == 0) {
                                                         revealed = true
                                                         runOver = true
-                                                        viewModel.recordScienceBest(totalScore)
+                                                        recordBest(totalScore)
                                                         saveRun(
                                                             storedGuessedLetters = updatedGuesses,
                                                             storedPoints = points,
@@ -1386,7 +1419,7 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                                 lives = remainingLives
                                 if (remainingLives == 0) {
                                     runOver = true
-                                    viewModel.recordScienceBest(totalScore)
+                                    recordBest(totalScore)
                                 }
                                 saveRun(storedPoints = 0, storedRevealed = true, storedRunOver = remainingLives == 0)
                             },
@@ -1429,7 +1462,7 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                             } else if (lastOfToday) {
                                 totalScore += lives * ScienceMysteries.LIFE_BONUS
                                 runOver = true
-                                viewModel.recordScienceBest(totalScore)
+                                recordBest(totalScore)
                                 saveRun(storedRunOver = true)
                             } else {
                                 val nextOffset = mysteryOffset + 1
@@ -1445,6 +1478,7 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                                         solvedCount = solvedCount,
                                         mysteryNumber = nextNumber,
                                     ),
+                                    challenge,
                                 )
                             }
                         },
@@ -1462,6 +1496,42 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                     }
                 }
                 if (runOver) {
+                    if (challenge) {
+                        scienceChallengeResult?.let { result ->
+                            item {
+                                Text(
+                                    challengeResultText(result),
+                                    color = if (result.outcome == ChallengeCode.Outcome.NOT_YET) Coral else Green,
+                                    fontWeight = FontWeight.Black,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
+                    }
+                    val finishedRun = ScienceRunSnapshot(
+                        date = restoredRun.date, totalScore = totalScore, lives = lives,
+                        solvedCount = solvedCount, runOver = true,
+                    )
+                    viewModel.scienceChallengeFor(finishedRun, challenge)?.let { code ->
+                        item {
+                            OutlinedButton({ shareChallenge(context, code, viewModel) }, Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.Share, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.challenge_button))
+                            }
+                        }
+                    }
+                    if (challenge) {
+                        item {
+                            OutlinedButton(
+                                {
+                                    viewModel.restartScienceChallenge()
+                                    nav.navigate(Routes.ScienceChallenge) { popUpTo(Routes.Home) }
+                                },
+                                Modifier.fillMaxWidth(),
+                            ) { Text(stringResource(R.string.hunt_play_again)) }
+                        }
+                    }
+                }
+                if (runOver && !challenge) {
                     item {
                         Text(
                             stringResource(R.string.science_done_today),

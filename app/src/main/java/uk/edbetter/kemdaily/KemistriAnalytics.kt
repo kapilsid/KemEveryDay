@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import uk.edbetter.kemdaily.core.game.ChallengeCode
 import uk.edbetter.kemdaily.core.game.GameMode
 
 /**
@@ -18,7 +19,7 @@ import uk.edbetter.kemdaily.core.game.GameMode
  *   hint_used        – hint button tapped
  *   element_guess    – element-of-day guess (correct / wrong)
  *   formula_accepted – valid molecule formula submitted
- *   challenge_shared   – friend challenge shared from a Daily board result
+ *   challenge_shared   – friend challenge shared from a Daily board or Science Uncovered result (mode: board / science)
  *   challenge_accepted – friend challenge accepted (source: link / code)
  *   challenge_result   – finished attempt at an accepted challenge (outcome, attempt)
  */
@@ -88,15 +89,17 @@ object KemistriAnalytics {
 
     // ---- Friend challenges ------------------------------------------------
 
-    fun challengeShared(score: Int, hasTime: Boolean) {
+    fun challengeShared(mode: ChallengeCode.Mode, score: Int, hasTime: Boolean) {
         log("challenge_shared") {
+            putString("mode", mode.name.lowercase())
             putLong(FirebaseAnalytics.Param.SCORE, score.toLong())
             putString("has_time", if (hasTime) "true" else "false")
         }
     }
 
-    fun challengeAccepted(targetScore: Int, hasTime: Boolean, source: String, daysOld: Long) {
+    fun challengeAccepted(mode: ChallengeCode.Mode, targetScore: Int, hasTime: Boolean, source: String, daysOld: Long) {
         log("challenge_accepted") {
+            putString("mode", mode.name.lowercase())
             putLong("target_score", targetScore.toLong())
             putString("has_time", if (hasTime) "true" else "false")
             putString("source", source)
@@ -104,8 +107,9 @@ object KemistriAnalytics {
         }
     }
 
-    fun challengeResult(targetScore: Int, score: Int, attempt: Int, outcome: String) {
+    fun challengeResult(mode: ChallengeCode.Mode, targetScore: Int, score: Int, attempt: Int, outcome: String) {
         log("challenge_result") {
+            putString("mode", mode.name.lowercase())
             putLong("target_score", targetScore.toLong())
             putLong(FirebaseAnalytics.Param.SCORE, score.toLong())
             putLong("attempt", attempt.toLong())

@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Friend challenges on the Daily Molecule Board. -->
+<!-- Friend challenges: Daily Molecule Board and Science Uncovered. -->
 <resources>
     <string name="challenge_button">友だちに挑戦</string>
-    <string name="challenge_share_message">Kemistri Everyday の%2$sのデイリー分子ボードで%1$d点を取ったよ。超えられるかな？🧪\n\n挑戦する: %3$s\nまたは Kemistri Everyday でコード %4$s を入力: ホーム → フレンドチャレンジ</string>
+    <string name="challenge_share_board">Kemistri Everyday の%3$sのデイリー分子ボードで%1$d点を取ったよ（見つけた分子: %2$d）。超えられるかな？🧪\n\n挑戦する: %4$s\nまたは Kemistri Everyday でコード %5$s を入力: ホーム → フレンドチャレンジ</string>
+    <string name="challenge_share_science">Kemistri Everyday のサイエンスのなぞで%3$sのなぞに挑んで%1$d点を取ったよ（解いたなぞ: %2$d）。超えられるかな？🔬\n\n挑戦する: %4$s\nまたは Kemistri Everyday でコード %5$s を入力: ホーム → フレンドチャレンジ</string>
     <string name="challenge_menu_title">フレンドチャレンジ</string>
     <string name="challenge_menu_subtitle">友だちから届いたコードを入力</string>
     <string name="challenge_enter_title">チャレンジコードを入力</string>
     <string name="challenge_enter_message">友だちのメッセージにあるコードを入力してください。</string>
-    <string name="challenge_enter_hint">例: E261110-245</string>
-    <string name="challenge_invalid">コードが正しくないようです。コードは E261110-245 のような形式です。</string>
+    <string name="challenge_enter_hint">例: EM261110-245-8</string>
+    <string name="challenge_invalid">コードが正しくないようです。コードは EM261110-245-8 のような形式です。</string>
     <string name="challenge_accept_title">チャレンジ開始！</string>
-    <string name="challenge_accept_message">%2$sのデイリー分子ボードで%1$sを超えよう。</string>
+    <string name="challenge_accept_board">%2$sのデイリー分子ボードで%1$sを超えよう。</string>
+    <string name="challenge_accept_science">%2$sのなぞでサイエンスのなぞの%1$sを超えよう。</string>
+    <string name="challenge_count_board">超える分子の数: %1$d（同点のときに比べます）</string>
+    <string name="challenge_count_science">超えるなぞの数: %1$d（同点のときに比べます）</string>
     <string name="challenge_past_note">その日のボードをプレイします。連続記録には数えられません。</string>
+    <string name="challenge_separate_note_science">その日の3つのなぞを別のプレイで遊びます。連続記録、ベストスコア、Daily Champions には数えられません。</string>
     <string name="challenge_play">プレイ</string>
     <string name="challenge_beaten">🏆 %2$d回目の挑戦でチャレンジ達成（%1$s）！</string>
     <string name="challenge_tied">%2$d回目の挑戦で引き分け（%1$s）</string>
     <string name="challenge_to_beat">%1$d回目の挑戦: %2$sを超えよう</string>
-    <string name="challenge_tied_time">%1$sと同点: もっと速くクリアすれば勝ち！（%2$d回目）</string>
+    <string name="challenge_tied_time">%1$sと引き分け: もっと速くクリアすれば勝ち！（%2$d回目）</string>
     <string name="challenge_target_time">%2$sで%1$d点</string>
-    <string name="challenge_time_note">目標タイム: %1$s（同点の場合は速いほうが勝ち）</string>
+    <string name="challenge_time_note">目標タイム: %1$s（ほかがすべて同じなら、速いほうが勝ち）</string>
 </resources>

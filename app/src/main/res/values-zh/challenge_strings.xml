@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Friend challenges on the Daily Molecule Board. -->
+<!-- Friend challenges: Daily Molecule Board and Science Uncovered. -->
 <resources>
     <string name="challenge_button">挑战好友</string>
-    <string name="challenge_share_message">我在 Kemistri Everyday %2$s的每日分子棋盘上得了 %1$d 分。你能超过我吗？🧪\n\n接受挑战：%3$s\n或在 Kemistri Everyday 中输入代码 %4$s：首页 → 好友挑战。</string>
+    <string name="challenge_share_board">我在 Kemistri Everyday %3$s的每日分子棋盘上得了 %1$d 分（找到分子：%2$d）。你能超过我吗？🧪\n\n接受挑战：%4$s\n或在 Kemistri Everyday 中输入代码 %5$s：首页 → 好友挑战。</string>
+    <string name="challenge_share_science">我在 Kemistri Everyday 科学揭秘中用%3$s的谜题得了 %1$d 分（解开谜题：%2$d）。你能超过我吗？🔬\n\n接受挑战：%4$s\n或在 Kemistri Everyday 中输入代码 %5$s：首页 → 好友挑战。</string>
     <string name="challenge_menu_title">好友挑战</string>
     <string name="challenge_menu_subtitle">输入好友发来的代码</string>
     <string name="challenge_enter_title">输入挑战代码</string>
     <string name="challenge_enter_message">输入好友消息中的代码。</string>
-    <string name="challenge_enter_hint">例如 E261110-245</string>
-    <string name="challenge_invalid">这个代码似乎不正确。代码格式如 E261110-245。</string>
+    <string name="challenge_enter_hint">例如 EM261110-245-8</string>
+    <string name="challenge_invalid">这个代码似乎不正确。代码格式如 EM261110-245-8。</string>
     <string name="challenge_accept_title">挑战已接受！</string>
-    <string name="challenge_accept_message">在%2$s的每日分子棋盘上超过 %1$s。</string>
+    <string name="challenge_accept_board">在%2$s的每日分子棋盘上超过 %1$s。</string>
+    <string name="challenge_accept_science">用%2$s的谜题在科学揭秘中超过 %1$s。</string>
+    <string name="challenge_count_board">要超过的分子数：%1$d（同分时比较）</string>
+    <string name="challenge_count_science">要超过的谜题数：%1$d（同分时比较）</string>
     <string name="challenge_past_note">你将玩那一天的棋盘。它不计入你的连续天数。</string>
+    <string name="challenge_separate_note_science">你将在单独的一局中玩那天的三个谜题。它不计入你的连续天数、最高分或 Daily Champions。</string>
     <string name="challenge_play">开始</string>
     <string name="challenge_beaten">🏆 第 %2$d 次尝试挑战成功（%1$s）！</string>
     <string name="challenge_tied">第 %2$d 次尝试与挑战打平（%1$s）</string>
     <string name="challenge_to_beat">第 %1$d 次尝试：超过 %2$s</string>
-    <string name="challenge_tied_time">与 %1$s 同分：更快完成才能获胜！（第 %2$d 次尝试）</string>
+    <string name="challenge_tied_time">与 %1$s 打平：更快完成才能获胜！（第 %2$d 次尝试）</string>
     <string name="challenge_target_time">%2$s 内 %1$d 分</string>
-    <string name="challenge_time_note">目标用时：%1$s（同分时用时更短者获胜）</string>
+    <string name="challenge_time_note">目标用时：%1$s（其他都相同时，用时更短者获胜）</string>
 </resources>

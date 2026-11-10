@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Friend challenges on the Daily Molecule Board. -->
+<!-- Friend challenges: Daily Molecule Board and Science Uncovered. -->
 <resources>
     <string name="challenge_button">दोस्त को चुनौती दें</string>
-    <string name="challenge_share_message">मैंने %2$s के Kemistri Everyday डेली मॉलिक्यूल बोर्ड पर %1$d अंक बनाए। क्या आप मुझसे आगे निकल सकते हैं? 🧪\n\nचुनौती स्वीकार करें: %3$s\nया Kemistri Everyday में कोड %4$s डालें: होम → दोस्त की चुनौती।</string>
+    <string name="challenge_share_board">मैंने %3$s के Kemistri Everyday डेली मॉलिक्यूल बोर्ड पर %1$d अंक बनाए (मिले अणु: %2$d)। क्या आप मुझसे आगे निकल सकते हैं? 🧪\n\nचुनौती स्वीकार करें: %4$s\nया Kemistri Everyday में कोड %5$s डालें: होम → दोस्त की चुनौती।</string>
+    <string name="challenge_share_science">मैंने Kemistri Everyday के विज्ञान के राज़ में %3$s की पहेलियों पर %1$d अंक बनाए (हल की गई पहेलियाँ: %2$d)। क्या आप मुझसे आगे निकल सकते हैं? 🔬\n\nचुनौती स्वीकार करें: %4$s\nया Kemistri Everyday में कोड %5$s डालें: होम → दोस्त की चुनौती।</string>
     <string name="challenge_menu_title">दोस्त की चुनौती</string>
     <string name="challenge_menu_subtitle">दोस्त का भेजा कोड डालें</string>
     <string name="challenge_enter_title">चुनौती कोड डालें</string>
     <string name="challenge_enter_message">अपने दोस्त के संदेश वाला कोड टाइप करें।</string>
-    <string name="challenge_enter_hint">जैसे E261110-245</string>
-    <string name="challenge_invalid">यह कोड सही नहीं लगता। कोड ऐसे दिखते हैं: E261110-245।</string>
+    <string name="challenge_enter_hint">जैसे EM261110-245-8</string>
+    <string name="challenge_invalid">यह कोड सही नहीं लगता। कोड ऐसे दिखते हैं: EM261110-245-8।</string>
     <string name="challenge_accept_title">चुनौती स्वीकार!</string>
-    <string name="challenge_accept_message">%2$s के डेली मॉलिक्यूल बोर्ड पर %1$s से आगे निकलें।</string>
+    <string name="challenge_accept_board">%2$s के डेली मॉलिक्यूल बोर्ड पर %1$s से आगे निकलें।</string>
+    <string name="challenge_accept_science">%2$s की पहेलियों के साथ विज्ञान के राज़ में %1$s से आगे निकलें।</string>
+    <string name="challenge_count_board">हराने के लिए मिले अणु: %1$d (अंक बराबर हों तब गिना जाता है)</string>
+    <string name="challenge_count_science">हराने के लिए हल की गई पहेलियाँ: %1$d (अंक बराबर हों तब गिना जाता है)</string>
     <string name="challenge_past_note">आप उसी दिन का बोर्ड खेलेंगे। यह आपकी स्ट्रीक में नहीं गिना जाएगा।</string>
+    <string name="challenge_separate_note_science">आप उस दिन की तीन पहेलियाँ एक अलग राउंड में खेलेंगे। यह आपकी स्ट्रीक, सर्वश्रेष्ठ स्कोर या Daily Champions में नहीं गिना जाएगा।</string>
     <string name="challenge_play">खेलें</string>
     <string name="challenge_beaten">🏆 प्रयास %2$d में चुनौती जीती (%1$s)!</string>
     <string name="challenge_tied">प्रयास %2$d में चुनौती बराबर (%1$s)</string>
     <string name="challenge_to_beat">प्रयास %1$d: %2$s से आगे निकलें</string>
-    <string name="challenge_tied_time">%1$s जितने ही अंक: जीतने के लिए और तेज़ खेलें! (प्रयास %2$d)</string>
+    <string name="challenge_tied_time">%1$s के बराबर: जीतने के लिए और तेज़ खेलें! (प्रयास %2$d)</string>
     <string name="challenge_target_time">%2$s में %1$d</string>
-    <string name="challenge_time_note">हराने का समय: %1$s (अंक बराबर हों तो तेज़ समय जीतता है)</string>
+    <string name="challenge_time_note">हराने का समय: %1$s (बाकी सब बराबर हो तो तेज़ समय जीतता है)</string>
 </resources>

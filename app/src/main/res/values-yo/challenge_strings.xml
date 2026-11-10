@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Friend challenges on the Daily Molecule Board. -->
+<!-- Friend challenges: Daily Molecule Board and Science Uncovered. -->
 <resources>
     <string name="challenge_button">Pe ọ̀rẹ́ níjà</string>
-    <string name="challenge_share_message">Mo gba àmì %1$d lórí Pátákó Mọ́lẹ́kúlù Ojoojúmọ́ Kemistri Everyday ti %2$s. Ṣé o lè borí mi? 🧪\n\nGba ìpenijà náà: %3$s\nTàbí tẹ kóòdù %4$s sínú Kemistri Everyday: Ilé → Ìpenijà ọ̀rẹ́.</string>
+    <string name="challenge_share_board">Mo gba àmì %1$d lórí Pátákó Mọ́lẹ́kúlù Ojoojúmọ́ Kemistri Everyday ti %3$s (mọ́lẹ́kúlù tí mo rí: %2$d). Ṣé o lè borí mi? 🧪\n\nGba ìpenijà náà: %4$s\nTàbí tẹ kóòdù %5$s sínú Kemistri Everyday: Ilé → Ìpenijà ọ̀rẹ́.</string>
+    <string name="challenge_share_science">Mo gba àmì %1$d nínú Àṣírí Sáyẹ́ǹsì Kemistri Everyday pẹ̀lú àwọn àdììtú ti %3$s (àdììtú tí mo yanjú: %2$d). Ṣé o lè borí mi? 🔬\n\nGba ìpenijà náà: %4$s\nTàbí tẹ kóòdù %5$s sínú Kemistri Everyday: Ilé → Ìpenijà ọ̀rẹ́.</string>
     <string name="challenge_menu_title">Ìpenijà ọ̀rẹ́</string>
     <string name="challenge_menu_subtitle">Tẹ kóòdù tí ọ̀rẹ́ rẹ fi ránṣẹ́</string>
     <string name="challenge_enter_title">Tẹ kóòdù ìpenijà</string>
     <string name="challenge_enter_message">Tẹ kóòdù tó wà nínú ọ̀rọ̀ ọ̀rẹ́ rẹ.</string>
-    <string name="challenge_enter_hint">àpẹẹrẹ: E261110-245</string>
-    <string name="challenge_invalid">Kóòdù yẹn kò dàbí ẹni pé ó tọ́. Àwọn kóòdù rí bí E261110-245.</string>
+    <string name="challenge_enter_hint">àpẹẹrẹ: EM261110-245-8</string>
+    <string name="challenge_invalid">Kóòdù yẹn kò dàbí ẹni pé ó tọ́. Àwọn kóòdù rí bí EM261110-245-8.</string>
     <string name="challenge_accept_title">A ti gba ìpenijà!</string>
-    <string name="challenge_accept_message">Borí %1$s lórí Pátákó Mọ́lẹ́kúlù Ojoojúmọ́ ti %2$s.</string>
+    <string name="challenge_accept_board">Borí %1$s lórí Pátákó Mọ́lẹ́kúlù Ojoojúmọ́ ti %2$s.</string>
+    <string name="challenge_accept_science">Borí %1$s nínú Àṣírí Sáyẹ́ǹsì pẹ̀lú àwọn àdììtú ti %2$s.</string>
+    <string name="challenge_count_board">Mọ́lẹ́kúlù tí a rí láti borí: %1$d (a máa kà á bí àmì bá dọ́gba)</string>
+    <string name="challenge_count_science">Àdììtú tí a yanjú láti borí: %1$d (a máa kà á bí àmì bá dọ́gba)</string>
     <string name="challenge_past_note">Wàá ṣeré pátákó ọjọ́ yẹn. Kò ní kà sí ìtẹ̀léra ọjọ́ rẹ.</string>
+    <string name="challenge_separate_note_science">Wàá ṣeré àdììtú mẹ́ta ọjọ́ yẹn ní eré ọ̀tọ̀. Kò ní kà sí ìtẹ̀léra ọjọ́ rẹ, àmì tó ga jù rẹ, tàbí Daily Champions.</string>
     <string name="challenge_play">Ṣeré</string>
     <string name="challenge_beaten">🏆 O borí ìpenijà (%1$s) ní ìgbìyànjú %2$d!</string>
     <string name="challenge_tied">Ìpenijà dọ́gba (%1$s) ní ìgbìyànjú %2$d</string>
     <string name="challenge_to_beat">Ìgbìyànjú %1$d: borí %2$s</string>
-    <string name="challenge_tied_time">Àmì rẹ dọ́gba pẹ̀lú %1$s: yára jù láti borí! (ìgbìyànjú %2$d)</string>
+    <string name="challenge_tied_time">O dọ́gba pẹ̀lú %1$s: yára jù láti borí! (ìgbìyànjú %2$d)</string>
     <string name="challenge_target_time">%1$d ní %2$s</string>
-    <string name="challenge_time_note">Àkókò láti borí: %1$s (bí àmì bá dọ́gba, àkókò tó yára jù ló borí)</string>
+    <string name="challenge_time_note">Àkókò láti borí: %1$s (bí gbogbo nǹkan yòókù bá dọ́gba, àkókò tó yára jù ló borí)</string>
 </resources>
