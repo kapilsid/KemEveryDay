@@ -3,6 +3,7 @@ package uk.edbetter.kemdaily.data
 import android.content.Context
 import uk.edbetter.kemdaily.core.game.AtomTile
 import uk.edbetter.kemdaily.core.game.Cell
+import uk.edbetter.kemdaily.core.game.ChallengeCode
 import uk.edbetter.kemdaily.core.game.DailyHistory
 import uk.edbetter.kemdaily.core.game.DailyRecord
 import uk.edbetter.kemdaily.core.game.GameMode
@@ -163,6 +164,7 @@ class LocalRepository(context: Context) {
             state.phase.name,
             state.shufflesUsed.toString(),
             state.hintsUsed.toString(),
+            state.elapsedMillis.toString(),
         ).joinToString(";")
         prefs.edit().putString("active_${state.mode.name}", encoded).apply()
     }
@@ -187,6 +189,7 @@ class LocalRepository(context: Context) {
             phase = GamePhase.valueOf(parts[10]),
             shufflesUsed = parts.getOrNull(11)?.toIntOrNull() ?: 0,
             hintsUsed = parts.getOrNull(12)?.toIntOrNull() ?: 0,
+            elapsedMillis = parts.getOrNull(13)?.toLongOrNull() ?: 0L,
         )
     }.getOrNull()
 
@@ -304,6 +307,28 @@ class LocalRepository(context: Context) {
         val encoded = (existing.values + guess).sortedBy { it.date }
             .joinToString("\n") { "${it.date},${it.symbol},${it.correct}" }
         prefs.edit().putString("element_guesses_v1", encoded).apply()
+    }
+
+    /** The friend challenge being played (its code), or null. */
+    var activeChallenge: ChallengeCode?
+        get() = ChallengeCode.parse(prefs.getString("challenge_code", null))
+        set(value) {
+            prefs.edit().apply {
+                if (value == null) remove("challenge_code") else putString("challenge_code", value.code)
+                putInt("challenge_attempts", 0)
+            }.apply()
+        }
+
+    /** The UTC date of the board the Friend challenge game plays; kept after a challenge is beaten so Play again works. */
+    var challengeBoardDate: LocalDate?
+        get() = prefs.getString("challenge_board_date", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        set(value) { prefs.edit().putString("challenge_board_date", value?.toString()).apply() }
+
+    /** Counts one more finished attempt at the active challenge and returns the new total. */
+    fun recordChallengeAttempt(): Int {
+        val attempts = prefs.getInt("challenge_attempts", 0) + 1
+        prefs.edit().putInt("challenge_attempts", attempts).apply()
+        return attempts
     }
 
     var soundEnabled: Boolean

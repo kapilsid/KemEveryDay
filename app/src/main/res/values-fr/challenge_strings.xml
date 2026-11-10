@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friend challenges on the Daily Molecule Board. -->
+<resources>
+    <string name="challenge_button">Défier un ami</string>
+    <string name="challenge_share_message">J\'ai marqué %1$d points sur le Plateau moléculaire du jour de Kemistri Everyday du %2$s. Peux-tu me battre ? 🧪\n\nRelève le défi : %3$s\nOu saisis le code %4$s dans Kemistri Everyday : Accueil → Défi entre amis.</string>
+    <string name="challenge_menu_title">Défi entre amis</string>
+    <string name="challenge_menu_subtitle">Saisis le code envoyé par un ami</string>
+    <string name="challenge_enter_title">Saisir le code du défi</string>
+    <string name="challenge_enter_message">Tape le code figurant dans le message de ton ami.</string>
+    <string name="challenge_enter_hint">ex. E261110-245</string>
+    <string name="challenge_invalid">Ce code ne semble pas correct. Les codes ressemblent à E261110-245.</string>
+    <string name="challenge_accept_title">Défi accepté !</string>
+    <string name="challenge_accept_message">Bats %1$s sur le Plateau moléculaire du jour du %2$s.</string>
+    <string name="challenge_past_note">Tu joueras le plateau de ce jour-là. Il ne compte pas pour ta série.</string>
+    <string name="challenge_play">Jouer</string>
+    <string name="challenge_beaten">🏆 Défi relevé (%1$s) à la tentative %2$d !</string>
+    <string name="challenge_tied">Égalité (%1$s) à la tentative %2$d</string>
+    <string name="challenge_to_beat">Tentative %1$d : bats %2$s</string>
+    <string name="challenge_tied_time">Même score que %1$s : sois plus rapide pour gagner ! (tentative %2$d)</string>
+    <string name="challenge_target_time">%1$d en %2$s</string>
+    <string name="challenge_time_note">Temps à battre : %1$s (à score égal, le temps le plus rapide l\'emporte)</string>
+</resources>

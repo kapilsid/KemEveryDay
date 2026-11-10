@@ -18,6 +18,9 @@ import uk.edbetter.kemdaily.core.game.GameMode
  *   hint_used        – hint button tapped
  *   element_guess    – element-of-day guess (correct / wrong)
  *   formula_accepted – valid molecule formula submitted
+ *   challenge_shared   – friend challenge shared from a Daily board result
+ *   challenge_accepted – friend challenge accepted (source: link / code)
+ *   challenge_result   – finished attempt at an accepted challenge (outcome, attempt)
  */
 object KemistriAnalytics {
 
@@ -80,6 +83,33 @@ object KemistriAnalytics {
         log("element_guess") {
             putString("symbol", symbol)
             putString("correct", if (correct) "true" else "false")
+        }
+    }
+
+    // ---- Friend challenges ------------------------------------------------
+
+    fun challengeShared(score: Int, hasTime: Boolean) {
+        log("challenge_shared") {
+            putLong(FirebaseAnalytics.Param.SCORE, score.toLong())
+            putString("has_time", if (hasTime) "true" else "false")
+        }
+    }
+
+    fun challengeAccepted(targetScore: Int, hasTime: Boolean, source: String, daysOld: Long) {
+        log("challenge_accepted") {
+            putLong("target_score", targetScore.toLong())
+            putString("has_time", if (hasTime) "true" else "false")
+            putString("source", source)
+            putLong("days_old", daysOld)
+        }
+    }
+
+    fun challengeResult(targetScore: Int, score: Int, attempt: Int, outcome: String) {
+        log("challenge_result") {
+            putLong("target_score", targetScore.toLong())
+            putLong(FirebaseAnalytics.Param.SCORE, score.toLong())
+            putLong("attempt", attempt.toLong())
+            putString("outcome", outcome)
         }
     }
 

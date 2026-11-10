@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friend challenges on the Daily Molecule Board. -->
+<resources>
+    <string name="challenge_button">Arkadaşına meydan oku</string>
+    <string name="challenge_share_message">Kemistri Everyday Günlük Molekül Tahtası\'nda %2$s tarihinde %1$d puan aldım. Beni geçebilir misin? 🧪\n\nMeydan okumayı kabul et: %3$s\nYa da Kemistri Everyday\'de %4$s kodunu gir: Ana sayfa → Arkadaş meydan okuması.</string>
+    <string name="challenge_menu_title">Arkadaş meydan okuması</string>
+    <string name="challenge_menu_subtitle">Bir arkadaşının gönderdiği kodu gir</string>
+    <string name="challenge_enter_title">Meydan okuma kodunu gir</string>
+    <string name="challenge_enter_message">Arkadaşının mesajındaki kodu yaz.</string>
+    <string name="challenge_enter_hint">ör. E261110-245</string>
+    <string name="challenge_invalid">Bu kod doğru görünmüyor. Kodlar E261110-245 gibi görünür.</string>
+    <string name="challenge_accept_title">Meydan okuma kabul edildi!</string>
+    <string name="challenge_accept_message">%2$s tarihli Günlük Molekül Tahtası\'nda %1$s skorunu geç.</string>
+    <string name="challenge_past_note">O günün tahtasını oynayacaksın. Serine sayılmaz.</string>
+    <string name="challenge_play">Oyna</string>
+    <string name="challenge_beaten">🏆 Meydan okuma %2$d. denemede kazanıldı (%1$s)!</string>
+    <string name="challenge_tied">Meydan okuma %2$d. denemede berabere (%1$s)</string>
+    <string name="challenge_to_beat">Deneme %1$d: %2$s skorunu geç</string>
+    <string name="challenge_tied_time">%1$s ile aynı puan: kazanmak için daha hızlı ol! (deneme %2$d)</string>
+    <string name="challenge_target_time">%2$s içinde %1$d</string>
+    <string name="challenge_time_note">Geçilecek süre: %1$s (puanlar eşitse daha hızlı süre kazanır)</string>
+</resources>

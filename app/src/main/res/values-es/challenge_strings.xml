@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friend challenges on the Daily Molecule Board. -->
+<resources>
+    <string name="challenge_button">Reta a un amigo</string>
+    <string name="challenge_share_message">He conseguido %1$d puntos en el Tablero diario de moléculas de Kemistri Everyday del %2$s. ¿Puedes superarme? 🧪\n\nAcepta el reto: %3$s\nO introduce el código %4$s en Kemistri Everyday: Inicio → Reto de amigo.</string>
+    <string name="challenge_menu_title">Reto de amigo</string>
+    <string name="challenge_menu_subtitle">Introduce el código que te envió un amigo</string>
+    <string name="challenge_enter_title">Introduce el código del reto</string>
+    <string name="challenge_enter_message">Escribe el código del mensaje de tu amigo.</string>
+    <string name="challenge_enter_hint">p. ej., E261110-245</string>
+    <string name="challenge_invalid">Ese código no parece correcto. Los códigos son así: E261110-245.</string>
+    <string name="challenge_accept_title">¡Reto aceptado!</string>
+    <string name="challenge_accept_message">Supera %1$s en el Tablero diario de moléculas del %2$s.</string>
+    <string name="challenge_past_note">Jugarás el tablero de ese día. No cuenta para tu racha.</string>
+    <string name="challenge_play">Jugar</string>
+    <string name="challenge_beaten">🏆 ¡Reto superado (%1$s) en el intento %2$d!</string>
+    <string name="challenge_tied">Reto empatado (%1$s) en el intento %2$d</string>
+    <string name="challenge_to_beat">Intento %1$d: supera %2$s</string>
+    <string name="challenge_tied_time">Misma puntuación que %1$s: ¡sé más rápido para ganar! (intento %2$d)</string>
+    <string name="challenge_target_time">%1$d en %2$s</string>
+    <string name="challenge_time_note">Tiempo a batir: %1$s (con la misma puntuación, gana el tiempo más rápido)</string>
+</resources>

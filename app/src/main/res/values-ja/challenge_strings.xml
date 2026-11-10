@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friend challenges on the Daily Molecule Board. -->
+<resources>
+    <string name="challenge_button">友だちに挑戦</string>
+    <string name="challenge_share_message">Kemistri Everyday の%2$sのデイリー分子ボードで%1$d点を取ったよ。超えられるかな？🧪\n\n挑戦する: %3$s\nまたは Kemistri Everyday でコード %4$s を入力: ホーム → フレンドチャレンジ</string>
+    <string name="challenge_menu_title">フレンドチャレンジ</string>
+    <string name="challenge_menu_subtitle">友だちから届いたコードを入力</string>
+    <string name="challenge_enter_title">チャレンジコードを入力</string>
+    <string name="challenge_enter_message">友だちのメッセージにあるコードを入力してください。</string>
+    <string name="challenge_enter_hint">例: E261110-245</string>
+    <string name="challenge_invalid">コードが正しくないようです。コードは E261110-245 のような形式です。</string>
+    <string name="challenge_accept_title">チャレンジ開始！</string>
+    <string name="challenge_accept_message">%2$sのデイリー分子ボードで%1$sを超えよう。</string>
+    <string name="challenge_past_note">その日のボードをプレイします。連続記録には数えられません。</string>
+    <string name="challenge_play">プレイ</string>
+    <string name="challenge_beaten">🏆 %2$d回目の挑戦でチャレンジ達成（%1$s）！</string>
+    <string name="challenge_tied">%2$d回目の挑戦で引き分け（%1$s）</string>
+    <string name="challenge_to_beat">%1$d回目の挑戦: %2$sを超えよう</string>
+    <string name="challenge_tied_time">%1$sと同点: もっと速くクリアすれば勝ち！（%2$d回目）</string>
+    <string name="challenge_target_time">%2$sで%1$d点</string>
+    <string name="challenge_time_note">目標タイム: %1$s（同点の場合は速いほうが勝ち）</string>
+</resources>

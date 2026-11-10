@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friend challenges on the Daily Molecule Board. -->
+<resources>
+    <string name="challenge_button">Tantang teman</string>
+    <string name="challenge_share_message">Skorku %1$d di Papan Molekul Harian Kemistri Everyday tanggal %2$s. Bisakah kamu mengalahkanku? 🧪\n\nTerima tantangannya: %3$s\nAtau masukkan kode %4$s di Kemistri Everyday: Beranda → Tantangan teman.</string>
+    <string name="challenge_menu_title">Tantangan teman</string>
+    <string name="challenge_menu_subtitle">Masukkan kode yang dikirim temanmu</string>
+    <string name="challenge_enter_title">Masukkan kode tantangan</string>
+    <string name="challenge_enter_message">Ketik kode dari pesan temanmu.</string>
+    <string name="challenge_enter_hint">mis. E261110-245</string>
+    <string name="challenge_invalid">Kode itu sepertinya salah. Kode terlihat seperti E261110-245.</string>
+    <string name="challenge_accept_title">Tantangan diterima!</string>
+    <string name="challenge_accept_message">Kalahkan %1$s di Papan Molekul Harian tanggal %2$s.</string>
+    <string name="challenge_past_note">Kamu akan memainkan papan dari hari itu. Ini tidak dihitung dalam streak-mu.</string>
+    <string name="challenge_play">Main</string>
+    <string name="challenge_beaten">🏆 Tantangan dikalahkan (%1$s) pada percobaan ke-%2$d!</string>
+    <string name="challenge_tied">Tantangan seri (%1$s) pada percobaan ke-%2$d</string>
+    <string name="challenge_to_beat">Percobaan %1$d: kalahkan %2$s</string>
+    <string name="challenge_tied_time">Skor sama dengan %1$s: lebih cepatlah untuk menang! (percobaan %2$d)</string>
+    <string name="challenge_target_time">%1$d dalam %2$s</string>
+    <string name="challenge_time_note">Waktu yang harus dikalahkan: %1$s (jika skor sama, waktu tercepat menang)</string>
+</resources>

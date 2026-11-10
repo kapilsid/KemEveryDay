@@ -90,6 +90,12 @@ class GameEngine(seed: Long, mode: GameMode = GameMode.STANDARD) {
         return state
     }
 
+    /** Adds play time while the board is in play; dialogs and finished games do not count. */
+    fun tick(millis: Long): GameState {
+        if (millis > 0 && state.phase == GamePhase.PLAYING) state = state.copy(elapsedMillis = state.elapsedMillis + millis)
+        return state
+    }
+
     fun finish(): GameState {
         state = state.copy(phase = GamePhase.FINISHED, selection = emptyList())
         return state

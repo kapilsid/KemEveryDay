@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friend challenges on the Daily Molecule Board. -->
+<resources>
+    <string name="challenge_button">Freund herausfordern</string>
+    <string name="challenge_share_message">Ich habe %1$d Punkte auf dem Täglichen Molekülbrett von Kemistri Everyday vom %2$s erreicht. Schaffst du mehr? 🧪\n\nNimm die Herausforderung an: %3$s\nOder gib den Code %4$s in Kemistri Everyday ein: Start → Freundes-Challenge.</string>
+    <string name="challenge_menu_title">Freundes-Challenge</string>
+    <string name="challenge_menu_subtitle">Code eingeben, den dir jemand geschickt hat</string>
+    <string name="challenge_enter_title">Challenge-Code eingeben</string>
+    <string name="challenge_enter_message">Gib den Code aus der Nachricht deines Freundes ein.</string>
+    <string name="challenge_enter_hint">z. B. E261110-245</string>
+    <string name="challenge_invalid">Dieser Code scheint nicht zu stimmen. Codes sehen so aus: E261110-245.</string>
+    <string name="challenge_accept_title">Challenge angenommen!</string>
+    <string name="challenge_accept_message">Schlage %1$s auf dem Täglichen Molekülbrett vom %2$s.</string>
+    <string name="challenge_past_note">Du spielst das Brett von diesem Tag. Es zählt nicht für deine Serie.</string>
+    <string name="challenge_play">Spielen</string>
+    <string name="challenge_beaten">🏆 Challenge geschafft (%1$s) im %2$d. Versuch!</string>
+    <string name="challenge_tied">Challenge unentschieden (%1$s) im %2$d. Versuch</string>
+    <string name="challenge_to_beat">Versuch %1$d: schlage %2$s</string>
+    <string name="challenge_tied_time">Gleiche Punktzahl wie %1$s: sei schneller, um zu gewinnen! (Versuch %2$d)</string>
+    <string name="challenge_target_time">%1$d in %2$s</string>
+    <string name="challenge_time_note">Zu schlagende Zeit: %1$s (bei gleicher Punktzahl gewinnt die schnellere Zeit)</string>
+</resources>

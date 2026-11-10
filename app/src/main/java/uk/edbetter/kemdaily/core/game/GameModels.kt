@@ -37,7 +37,8 @@ data class DiscoveryResult(
 )
 
 enum class GamePhase { PLAYING, MISSION_COMPLETE, FINISHED }
-enum class GameMode { STANDARD, DAILY }
+/** CHALLENGE replays a past Daily board from a friend's challenge code; it never counts towards streaks. */
+enum class GameMode { STANDARD, DAILY, CHALLENGE }
 
 data class GameState(
     val mode: GameMode,
@@ -56,6 +57,8 @@ data class GameState(
     val hintedCells: Set<Cell> = emptySet(),
     val shufflesUsed: Int = 0,
     val hintsUsed: Int = 0,
+    /** Time spent playing (the board on screen, phase PLAYING); breaks ties in friend challenges. */
+    val elapsedMillis: Long = 0,
 ) {
     val shufflesLeft: Int get() = (MAX_SHUFFLES - shufflesUsed).coerceAtLeast(0)
     val hintsLeft: Int get() = (MAX_HINTS - hintsUsed).coerceAtLeast(0)

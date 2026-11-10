@@ -69,6 +69,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Scale
@@ -124,11 +126,14 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -147,6 +152,7 @@ import uk.edbetter.kemdaily.core.chemistry.SubstanceCatalog
 import uk.edbetter.kemdaily.core.game.BOARD_SIZE
 import uk.edbetter.kemdaily.core.game.CalendarDay
 import uk.edbetter.kemdaily.core.game.Cell
+import uk.edbetter.kemdaily.core.game.ChallengeCode
 import uk.edbetter.kemdaily.core.game.DailyHistory
 import uk.edbetter.kemdaily.core.game.DailyRecord
 import uk.edbetter.kemdaily.core.game.GameMode
@@ -182,6 +188,7 @@ import kotlin.math.sin
 private object Routes {
     const val Home = "home"
     const val Daily = "daily"
+    const val Challenge = "challenge"
     const val DailyHistory = "daily_history"
     const val Science = "science"
     const val Fact = "fact"
@@ -211,6 +218,10 @@ fun KemistriApp(viewModel: MainViewModel = viewModel()) {
             androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.start(GameMode.DAILY) }
             HuntScreen(nav, viewModel, daily = true)
         }
+        composable(Routes.Challenge) {
+            androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.start(GameMode.CHALLENGE) }
+            HuntScreen(nav, viewModel, daily = true, challenge = true)
+        }
         composable(Routes.DailyHistory) { DailyHistoryScreen(nav, viewModel) }
         composable(Routes.Science) { ScienceUncoveredScreen(nav, viewModel) }
         composable(Routes.Fact) { FactScreen(nav) }
@@ -220,6 +231,9 @@ fun KemistriApp(viewModel: MainViewModel = viewModel()) {
         composable(Routes.Settings) { SettingsScreen(nav, viewModel) }
     }
     }
+    }
+    FriendChallengeDialog(viewModel) { mode ->
+        nav.navigate(if (mode == GameMode.DAILY) Routes.Daily else Routes.Challenge) { popUpTo(Routes.Home) }
     }
 }
 
@@ -306,6 +320,11 @@ private fun HomeScreen(nav: NavHostController, viewModel: MainViewModel) {
                 }
             }
             item {
+                FeatureCard(stringResource(R.string.challenge_menu_title), stringResource(R.string.challenge_menu_subtitle), Icons.Default.Groups, Navy) {
+                    viewModel.openChallengeEntry()
+                }
+            }
+            item {
                 Text(
                     stringResource(R.string.common_copyright),
                     modifier = Modifier.fillMaxWidth().padding(10.dp), textAlign = TextAlign.Center,
@@ -349,8 +368,13 @@ private fun SmallNavCard(title: String, icon: ImageVector, modifier: Modifier, a
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: Boolean = false) {
+private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: Boolean = false, challenge: Boolean = false) {
     val leave = rememberLeaveWithAd(nav)
+    // Play time (a friend-challenge tie-breaker) runs only while this screen is resumed.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.resumeClock()
+        onPauseOrDispose { viewModel.pauseClock() }
+    }
     val state by viewModel.game.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -381,10 +405,16 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
     Scaffold(
         topBar = {
             AppBar(
-                title = stringResource(if (daily) R.string.home_daily_title else R.string.hunt_title_standard),
+                title = stringResource(
+                    when {
+                        challenge -> R.string.challenge_menu_title
+                        daily -> R.string.home_daily_title
+                        else -> R.string.hunt_title_standard
+                    },
+                ),
                 back = { leave() },
                 actions = {
-                    if (daily) {
+                    if (daily && !challenge) {
                         IconButton({ nav.navigate(Routes.DailyHistory) }) { Icon(Icons.Default.CalendarMonth, stringResource(R.string.hunt_daily_history)) }
                     }
                     IconButton({ showDiscoveries = true }) {
@@ -415,7 +445,7 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
                     Text(
                         stringResource(
                             R.string.hunt_shared_puzzle,
-                            viewModel.todayUtc().format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.getDefault())),
+                            (viewModel.boardDate ?: viewModel.todayUtc()).format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.getDefault())),
                         ),
                         color = Coral, fontWeight = FontWeight.Bold, fontSize = 12.sp,
                     )
@@ -938,10 +968,30 @@ private fun String.withSubscripts(): String = buildString {
 
 @Composable
 private fun ResultDialog(game: GameState, viewModel: MainViewModel, nav: NavHostController) {
+    val context = LocalContext.current
+    val challengeResult by viewModel.challengeResult.collectAsStateWithLifecycle()
+    val shareable = viewModel.challengeFor(game)
     AlertDialog(
         onDismissRequest = {}, icon = { Icon(Icons.Default.Star, null, tint = Gold) },
         title = { Text(stringResource(if (game.missionAchieved) R.string.hunt_result_brilliant else R.string.hunt_result_complete)) },
-        text = { Text(pluralStringResource(R.plurals.hunt_result_summary, game.uniqueDiscoveries.size, game.score, game.uniqueDiscoveries.size)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                challengeResult?.let { result ->
+                    val beaten = result.outcome == ChallengeCode.Outcome.BEATEN
+                    Text(
+                        challengeResultText(result),
+                        color = if (result.outcome == ChallengeCode.Outcome.NOT_YET) Coral else Green,
+                        fontWeight = if (beaten) FontWeight.Black else FontWeight.Bold,
+                    )
+                }
+                Text(pluralStringResource(R.plurals.hunt_result_summary, game.uniqueDiscoveries.size, game.score, game.uniqueDiscoveries.size))
+                if (shareable != null) {
+                    OutlinedButton({ shareChallenge(context, shareable, viewModel) }, Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Share, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.challenge_button))
+                    }
+                }
+            }
+        },
         confirmButton = {
             val activity = LocalContext.current.findActivity()
             Button({ showAdThen(activity) { viewModel.start(game.mode, fresh = true) } }) { Text(stringResource(R.string.hunt_play_again)) }
@@ -951,6 +1001,103 @@ private fun ResultDialog(game: GameState, viewModel: MainViewModel, nav: NavHost
             OutlinedButton({ showAdThen(activity) { nav.popBackStack() } }) { Text(stringResource(R.string.common_home)) }
         },
     )
+}
+
+/** "245" or, when the challenge carries a time, "245 in 5:12". */
+@Composable
+private fun challengeTargetText(code: ChallengeCode): String =
+    if (code.hasTime) stringResource(R.string.challenge_target_time, code.score, ChallengeCode.formatTime(code.seconds))
+    else code.score.toString()
+
+@Composable
+private fun challengeResultText(result: ChallengeResult): String {
+    val target = challengeTargetText(result.target)
+    return when (result.outcome) {
+        ChallengeCode.Outcome.BEATEN -> stringResource(R.string.challenge_beaten, target, result.attempt)
+        ChallengeCode.Outcome.TIED ->
+            if (result.target.hasTime) stringResource(R.string.challenge_tied_time, target, result.attempt)
+            else stringResource(R.string.challenge_tied, target, result.attempt)
+        ChallengeCode.Outcome.NOT_YET -> stringResource(R.string.challenge_to_beat, result.attempt, target)
+    }
+}
+
+private fun challengeDate(context: Context, code: ChallengeCode): String =
+    code.date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", context.resources.configuration.locales[0]))
+
+private fun challengeTimeNote(context: Context, code: ChallengeCode): String =
+    if (code.hasTime) "\n" + context.getString(R.string.challenge_time_note, ChallengeCode.formatTime(code.seconds)) else ""
+
+private fun shareChallenge(context: Context, code: ChallengeCode, viewModel: MainViewModel) {
+    val text = context.getString(R.string.challenge_share_message, code.score, challengeDate(context, code), code.url, code.code) +
+        challengeTimeNote(context, code)
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    runCatching {
+        context.startActivity(Intent.createChooser(send, context.getString(R.string.challenge_button)))
+        viewModel.challengeShared(code)
+    }
+}
+
+/** The code box (Home → Friend challenge, or a broken link) and the "Challenge accepted!" dialog. */
+@Composable
+private fun FriendChallengeDialog(viewModel: MainViewModel, play: (GameMode) -> Unit) {
+    val dialog by viewModel.challengeDialog.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    when (val current = dialog) {
+        null -> Unit
+        is ChallengeDialog.Entry -> {
+            var text by remember { mutableStateOf("") }
+            AlertDialog(
+                onDismissRequest = viewModel::dismissChallengeDialog,
+                icon = { Icon(Icons.Default.Groups, null, tint = Navy) },
+                title = { Text(stringResource(R.string.challenge_enter_title)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.challenge_enter_message))
+                        OutlinedTextField(
+                            value = text,
+                            onValueChange = { text = it },
+                            singleLine = true,
+                            placeholder = { Text(stringResource(R.string.challenge_enter_hint)) },
+                            isError = current.invalid,
+                            supportingText = if (current.invalid) {
+                                { Text(stringResource(R.string.challenge_invalid)) }
+                            } else {
+                                null
+                            },
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                        )
+                    }
+                },
+                confirmButton = { Button({ viewModel.submitChallengeCode(text) }) { Text(stringResource(R.string.challenge_play)) } },
+                dismissButton = { TextButton(viewModel::dismissChallengeDialog) { Text(stringResource(R.string.common_cancel)) } },
+            )
+        }
+        is ChallengeDialog.Accept -> {
+            val code = current.code
+            val pastBoard = code.date != viewModel.todayUtc()
+            AlertDialog(
+                onDismissRequest = viewModel::dismissChallengeDialog,
+                icon = { Icon(Icons.Default.EmojiEvents, null, tint = Gold, modifier = Modifier.size(48.dp)) },
+                title = { Text(stringResource(R.string.challenge_accept_title), fontWeight = FontWeight.Black) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.challenge_accept_message, challengeTargetText(code), challengeDate(context, code)))
+                        if (code.hasTime) {
+                            Text(stringResource(R.string.challenge_time_note, ChallengeCode.formatTime(code.seconds)), fontSize = 13.sp, color = Navy.copy(alpha = .7f))
+                        }
+                        if (pastBoard) {
+                            Text(stringResource(R.string.challenge_past_note), fontSize = 13.sp, color = Navy.copy(alpha = .7f))
+                        }
+                    }
+                },
+                confirmButton = { Button({ play(viewModel.acceptChallenge(code, current.source)) }) { Text(stringResource(R.string.challenge_play)) } },
+                dismissButton = { TextButton(viewModel::dismissChallengeDialog) { Text(stringResource(R.string.common_cancel)) } },
+            )
+        }
+    }
 }
 
 /**

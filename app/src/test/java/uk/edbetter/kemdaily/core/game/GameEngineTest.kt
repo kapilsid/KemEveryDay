@@ -118,4 +118,14 @@ class GameEngineTest {
         assertTrue(engine.state.hintedCells.isEmpty())
         assertEquals("No hints left on this board", engine.state.message)
     }
+
+    @Test fun playTimeCountsOnlyWhilePlaying() {
+        val engine = GameEngine(42L)
+        engine.tick(1_500)
+        engine.tick(-10)
+        assertEquals(1_500L, engine.state.elapsedMillis)
+        engine.finish()
+        engine.tick(5_000)
+        assertEquals(1_500L, engine.state.elapsedMillis)
+    }
 }

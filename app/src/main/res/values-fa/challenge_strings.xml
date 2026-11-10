@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friend challenges on the Daily Molecule Board. -->
+<resources>
+    <string name="challenge_button">دوستت را به چالش بکش</string>
+    <string name="challenge_share_message">من در صفحهٔ مولکول روز Kemistri Everyday برای %2$s امتیاز %1$d گرفتم. می‌توانی از من جلو بزنی؟ 🧪\n\nچالش را بپذیر: %3$s\nیا کد %4$s را در Kemistri Everyday وارد کن: خانه ← چالش دوستانه.</string>
+    <string name="challenge_menu_title">چالش دوستانه</string>
+    <string name="challenge_menu_subtitle">کدی را که دوستت فرستاده وارد کن</string>
+    <string name="challenge_enter_title">کد چالش را وارد کن</string>
+    <string name="challenge_enter_message">کد پیام دوستت را تایپ کن.</string>
+    <string name="challenge_enter_hint">مثلاً E261110-245</string>
+    <string name="challenge_invalid">این کد درست به نظر نمی‌رسد. کدها شبیه E261110-245 هستند.</string>
+    <string name="challenge_accept_title">چالش پذیرفته شد!</string>
+    <string name="challenge_accept_message">در صفحهٔ مولکول روز %2$s از %1$s جلو بزن.</string>
+    <string name="challenge_past_note">صفحهٔ همان روز را بازی می‌کنی. این بازی در زنجیرهٔ روزهایت حساب نمی‌شود.</string>
+    <string name="challenge_play">بازی</string>
+    <string name="challenge_beaten">🏆 چالش در تلاش %2$d برده شد (%1$s)!</string>
+    <string name="challenge_tied">چالش در تلاش %2$d مساوی شد (%1$s)</string>
+    <string name="challenge_to_beat">تلاش %1$d: از %2$s جلو بزن</string>
+    <string name="challenge_tied_time">امتیازت با %1$s برابر است: سریع‌تر باش تا ببری! (تلاش %2$d)</string>
+    <string name="challenge_target_time">%1$d در %2$s</string>
+    <string name="challenge_time_note">زمان برای شکست دادن: %1$s (با امتیاز برابر، زمان سریع‌تر می‌برد)</string>
+</resources>

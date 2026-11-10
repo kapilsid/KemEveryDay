@@ -1,6 +1,7 @@
 package uk.edbetter.kemdaily.ui
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import uk.edbetter.kemdaily.KemistriAnalytics
@@ -11,6 +12,7 @@ import kotlinx.coroutines.launch
 import uk.edbetter.kemdaily.R
 import uk.edbetter.kemdaily.LocaleManager
 import uk.edbetter.kemdaily.core.game.Cell
+import uk.edbetter.kemdaily.core.game.ChallengeCode
 import uk.edbetter.kemdaily.core.game.DailyRecord
 import uk.edbetter.kemdaily.core.game.DailySeed
 import uk.edbetter.kemdaily.core.game.GameEngine
@@ -33,7 +35,17 @@ import uk.edbetter.kemdaily.data.SubmissionResult
 import java.time.LocalDate
 import java.time.DayOfWeek
 import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
+
+/** What the friend-challenge dialog shows: the code entry box, or a challenge ready to accept. */
+sealed interface ChallengeDialog {
+    data class Entry(val invalid: Boolean = false) : ChallengeDialog
+    data class Accept(val code: ChallengeCode, val source: String) : ChallengeDialog
+}
+
+/** How a finished Daily board compares with the accepted friend challenge. */
+data class ChallengeResult(val target: ChallengeCode, val outcome: ChallengeCode.Outcome, val attempt: Int)
 
 data class SettingsState(val sound: Boolean, val vibration: Boolean, val reducedMotion: Boolean, val languageTag: String = "system")
 
@@ -73,41 +85,149 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
     val scienceCloud: StateFlow<ScienceCloudState> = _scienceCloud.asStateFlow()
     private var lastScienceSubmissionAttempt: String? = null
+    private val _challengeDialog = MutableStateFlow<ChallengeDialog?>(null)
+    val challengeDialog: StateFlow<ChallengeDialog?> = _challengeDialog.asStateFlow()
+    private val _challengeResult = MutableStateFlow<ChallengeResult?>(null)
+    val challengeResult: StateFlow<ChallengeResult?> = _challengeResult.asStateFlow()
+    /** Phase of the loaded game at the last publish, so a game is counted once when it becomes FINISHED. */
+    private var lastPhase: GamePhase? = null
+    /** Play-clock start (elapsedRealtime) while the board is on screen, or null when paused. */
+    private var clockStartedAt: Long? = null
+    /** Set when a challenge is accepted, so the next start of that mode begins a new board. */
+    private var freshStartMode: GameMode? = null
 
     init {
         connectScienceLeaderboard()
     }
 
-    /** The UTC board date of the Daily game currently loaded, so a midnight rollover mid-game still credits that board. */
+    /**
+     * The UTC board date of the game currently loaded (Daily or Friend challenge), so a midnight
+     * rollover mid-game still credits that board.
+     */
     private var activeDailyDate: LocalDate? = null
+
+    /** The UTC date of the loaded Daily or Friend challenge board. */
+    val boardDate: LocalDate? get() = activeDailyDate
 
     fun start(mode: GameMode, fresh: Boolean = false) {
         val today = todayUtc()
-        val todaySeed = DailySeed.forDate(today.toString())
+        val boardDate = when (mode) {
+            GameMode.DAILY -> today
+            GameMode.CHALLENGE -> repository.challengeBoardDate ?: today
+            GameMode.STANDARD -> null
+        }
+        val boardSeed = boardDate?.let { DailySeed.forDate(it.toString()) }
         // A saved Daily game from an earlier date is stale: the board has rolled over to today's seed.
-        val saved = if (fresh) null else repository.loadGame(mode)
-            ?.takeUnless { mode == GameMode.DAILY && it.seed != todaySeed }
-        val seed = saved?.seed ?: if (mode == GameMode.DAILY) todaySeed else System.nanoTime()
-        activeDailyDate = if (mode == GameMode.DAILY) today else null
+        // A saved challenge game is stale once a challenge for another date has been accepted.
+        // An accepted challenge always starts its board from the beginning.
+        val restart = fresh || freshStartMode == mode
+        freshStartMode = null
+        val saved = if (restart) null else repository.loadGame(mode)
+            ?.takeUnless { boardSeed != null && it.seed != boardSeed }
+        val seed = saved?.seed ?: boardSeed ?: System.nanoTime()
+        activeDailyDate = boardDate
         engine = GameEngine(seed, mode).also { saved?.let(it::restore) }
+        // A restored game that had already finished was counted when it finished.
+        lastPhase = saved?.phase ?: GamePhase.PLAYING
+        _challengeResult.value = null
+        // Time on screen before this game loaded belongs to no game.
+        if (clockStartedAt != null) clockStartedAt = SystemClock.elapsedRealtime()
         KemistriAnalytics.gameStarted(mode)
         publish()
         recordFinishedGame()
     }
 
-    fun select(cell: Cell) { engine?.select(cell); publish() }
-    fun clearSelection() { engine?.clear(); publish() }
-    fun hint() { KemistriAnalytics.hintUsed(); engine?.hint(); publish() }
-    fun shuffle() { engine?.shuffle(); publish() }
+    fun select(cell: Cell) { flushClock(); engine?.select(cell); publish() }
+    fun clearSelection() { flushClock(); engine?.clear(); publish() }
+    fun hint() { flushClock(); KemistriAnalytics.hintUsed(); engine?.hint(); publish() }
+    fun shuffle() { flushClock(); engine?.shuffle(); publish() }
     fun continueMission() {
+        flushClock()
         val state = engine?.state
         if (state != null) KemistriAnalytics.missionComplete(state.score, state.uniqueDiscoveries.size)
         engine?.continueAfterMission(); publish(); recordFinishedGame()
     }
-    fun dismissDiscovery() { engine?.dismissDiscovery(); publish() }
-    fun finish() { engine?.finish(); publish(); recordFinishedGame() }
+    fun dismissDiscovery() { flushClock(); engine?.dismissDiscovery(); publish() }
+    fun finish() { flushClock(); engine?.finish(); publish(); recordFinishedGame() }
+
+    /** The board screen is visible: play time runs (only while the game is in play). */
+    fun resumeClock() { flushClock(); clockStartedAt = SystemClock.elapsedRealtime() }
+
+    /** The board screen is hidden or the app is in the background. */
+    fun pauseClock() { flushClock(); clockStartedAt = null; engine?.state?.let(repository::saveGame) }
+
+    private fun flushClock() {
+        val started = clockStartedAt ?: return
+        val now = SystemClock.elapsedRealtime()
+        engine?.tick(now - started)
+        clockStartedAt = now
+    }
+
+    // ---- Friend challenges ----------------------------------------------
+
+    /** Opens the accept dialog for a challenge link, or the code box when the link has no usable code. */
+    fun openChallengeLink(link: String?) {
+        val code = ChallengeCode.parse(link)
+        _challengeDialog.value = if (code != null && code.isPlayableOn(todayUtc())) {
+            ChallengeDialog.Accept(code, "link")
+        } else {
+            ChallengeDialog.Entry(invalid = true)
+        }
+    }
+
+    fun openChallengeEntry() { _challengeDialog.value = ChallengeDialog.Entry() }
+
+    fun submitChallengeCode(text: String) {
+        val code = ChallengeCode.parse(text)
+        _challengeDialog.value = if (code != null && code.isPlayableOn(todayUtc())) {
+            ChallengeDialog.Accept(code, "code")
+        } else {
+            ChallengeDialog.Entry(invalid = true)
+        }
+    }
+
+    fun dismissChallengeDialog() { _challengeDialog.value = null }
+
+    /**
+     * Makes [code] the active challenge. Returns the mode to play: today's board is the normal
+     * Daily board (so it still counts for streaks); an earlier date is played as a Friend challenge.
+     */
+    fun acceptChallenge(code: ChallengeCode, source: String): GameMode {
+        val today = todayUtc()
+        repository.activeChallenge = code
+        repository.challengeBoardDate = code.date
+        _challengeDialog.value = null
+        val mode = if (code.date == today) GameMode.DAILY else GameMode.CHALLENGE
+        freshStartMode = mode
+        KemistriAnalytics.challengeAccepted(code.score, code.hasTime, source, ChronoUnit.DAYS.between(code.date, today))
+        return mode
+    }
+
+    /** The challenge this finished Daily or Friend challenge game can send, or null. */
+    fun challengeFor(state: GameState): ChallengeCode? {
+        val date = activeDailyDate ?: return null
+        if (state.mode == GameMode.STANDARD || state.phase != GamePhase.FINISHED || state.score <= 0) return null
+        return ChallengeCode.of(date, state.score, (state.elapsedMillis / 1000).toInt())
+    }
+
+    fun challengeShared(code: ChallengeCode) = KemistriAnalytics.challengeShared(code.score, code.hasTime)
+
+    private fun recordChallengeAttempt(state: GameState) {
+        val target = repository.activeChallenge ?: return
+        if (state.mode == GameMode.STANDARD || state.seed != target.seed) return
+        val attempt = repository.recordChallengeAttempt()
+        val outcome = ChallengeCode.compare(state.score, (state.elapsedMillis / 1000).toInt(), target.score, target.seconds)
+        _challengeResult.value = ChallengeResult(target, outcome, attempt)
+        KemistriAnalytics.challengeResult(target.score, state.score, attempt, outcome.name.lowercase())
+        // A beaten challenge is finished. An untimed tie is final too (it cannot be won on time);
+        // a timed tie stays open so the player can still win on speed.
+        if (outcome == ChallengeCode.Outcome.BEATEN || (outcome == ChallengeCode.Outcome.TIED && !target.hasTime)) {
+            repository.activeChallenge = null
+        }
+    }
 
     fun submit() {
+        flushClock()
         val result = engine?.submit()
         if (result is SubmitResult.Accepted) {
             KemistriAnalytics.formulaAccepted(result.discovery.substance.formula.length)
@@ -135,6 +255,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun publish() {
         val value = engine?.state ?: return
+        if (lastPhase != GamePhase.FINISHED && value.phase == GamePhase.FINISHED) recordChallengeAttempt(value)
+        lastPhase = value.phase
         _game.value = value
         repository.saveGame(value)
     }

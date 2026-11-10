@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friend challenges on the Daily Molecule Board. -->
+<resources>
+    <string name="challenge_button">Бросить вызов другу</string>
+    <string name="challenge_share_message">Я набрал(а) %1$d очков на Доске молекул дня в Kemistri Everyday за %2$s. Сможешь больше? 🧪\n\nПринять вызов: %3$s\nИли введи код %4$s в Kemistri Everyday: Главная → Вызов от друга.</string>
+    <string name="challenge_menu_title">Вызов от друга</string>
+    <string name="challenge_menu_subtitle">Введите код, который прислал друг</string>
+    <string name="challenge_enter_title">Введите код вызова</string>
+    <string name="challenge_enter_message">Введите код из сообщения друга.</string>
+    <string name="challenge_enter_hint">напр. E261110-245</string>
+    <string name="challenge_invalid">Похоже, код неверный. Коды выглядят так: E261110-245.</string>
+    <string name="challenge_accept_title">Вызов принят!</string>
+    <string name="challenge_accept_message">Набери больше, чем %1$s, на Доске молекул дня за %2$s.</string>
+    <string name="challenge_past_note">Вы сыграете доску того дня. Она не засчитывается в вашу серию.</string>
+    <string name="challenge_play">Играть</string>
+    <string name="challenge_beaten">🏆 Вызов выигран (%1$s) с попытки %2$d!</string>
+    <string name="challenge_tied">Ничья (%1$s) с попытки %2$d</string>
+    <string name="challenge_to_beat">Попытка %1$d: набери больше, чем %2$s</string>
+    <string name="challenge_tied_time">Столько же очков, сколько %1$s: будь быстрее, чтобы победить! (попытка %2$d)</string>
+    <string name="challenge_target_time">%1$d за %2$s</string>
+    <string name="challenge_time_note">Время, которое нужно побить: %1$s (при равных очках побеждает более быстрое время)</string>
+</resources>
