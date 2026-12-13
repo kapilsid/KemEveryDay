@@ -144,7 +144,7 @@
     <string name="hunt_msg_repeat_discovery">Àtúnṣe-rírí · 25% àmì</string>
 
     <!-- Science Uncovered -->
-    <string name="science_run_score">"ÀMÌ ÌPELE  %1$d"</string>
+    <string name="science_run_score">ÀMÌ ÌPELE  %1$d</string>
     <string name="science_run_status">Ìpele òní · Àdììtú %1$d nínú %2$d · Èyí tó dára jù %3$d</string>
     <string name="science_possible_points">àmì tó ṣeé gbà</string>
     <!-- %1$s = science_letter_count, %2$s = science_word_count -->

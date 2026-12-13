@@ -1,1 +1,2 @@
 NSUserTrackingUsageDescription = "这样我们可以向您展示更相关的广告。即使您拒绝，游戏也能照常使用。";
+NSPhotoLibraryAddUsageDescription = "将你的成绩卡保存到照片中。";

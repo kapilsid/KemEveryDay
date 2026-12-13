@@ -144,7 +144,7 @@
     <string name="hunt_msg_repeat_discovery">重复发现 · 25% 分数</string>
 
     <!-- Science Uncovered -->
-    <string name="science_run_score">"本轮得分  %1$d"</string>
+    <string name="science_run_score">本轮得分  %1$d</string>
     <string name="science_run_status">今日挑战 · 谜题 %1$d / %2$d · 最佳 %3$d</string>
     <string name="science_possible_points">可得分数</string>
     <!-- %1$s = science_letter_count, %2$s = science_word_count -->

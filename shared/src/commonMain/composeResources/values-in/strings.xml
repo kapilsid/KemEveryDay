@@ -144,7 +144,7 @@
     <string name="hunt_msg_repeat_discovery">Penemuan ulang · skor 25%</string>
 
     <!-- Science Uncovered -->
-    <string name="science_run_score">"SKOR PUTARAN  %1$d"</string>
+    <string name="science_run_score">SKOR PUTARAN  %1$d</string>
     <string name="science_run_status">Putaran hari ini · Misteri %1$d dari %2$d · Terbaik %3$d</string>
     <string name="science_possible_points">poin yang bisa didapat</string>
     <!-- %1$s = science_letter_count, %2$s = science_word_count -->

@@ -1,1 +1,2 @@
 NSUserTrackingUsageDescription = "This lets us show ads that are more relevant to you. The game works the same if you say no.";
+NSPhotoLibraryAddUsageDescription = "Saves your result card to your photos.";

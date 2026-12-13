@@ -1,1 +1,2 @@
 NSUserTrackingUsageDescription = "より関連性の高い広告を表示するために使用します。許可しなくてもゲームは同じように遊べます。";
+NSPhotoLibraryAddUsageDescription = "結果カードを写真に保存します。";

@@ -144,7 +144,7 @@
     <string name="hunt_msg_repeat_discovery">再発見 · スコア25%</string>
 
     <!-- Science Uncovered -->
-    <string name="science_run_score">"ランスコア  %1$d"</string>
+    <string name="science_run_score">ランスコア  %1$d</string>
     <string name="science_run_status">今日のラン · ミステリー %1$d / %2$d · ベスト %3$d</string>
     <string name="science_possible_points">獲得可能ポイント</string>
     <!-- %1$s = science_letter_count, %2$s = science_word_count -->

@@ -24,6 +24,8 @@
 	<key>LSRequiresIPhoneOS</key><true/>
 	<key>AdMobInterstitialID</key><string>$(ADMOB_INTERSTITIAL_ID)</string>
 	<key>GADApplicationIdentifier</key><string>$(ADMOB_APP_ID)</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves your result card to your photos.</string>
 	<key>NSUserTrackingUsageDescription</key><string>This lets us show ads that are more relevant to you. The game works the same if you say no.</string>
 	<key>UILaunchScreen</key>
 	<dict><key>UIColorName</key><string>LaunchBackground</string></dict>

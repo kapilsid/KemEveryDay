@@ -144,7 +144,7 @@
     <string name="hunt_msg_repeat_discovery">Tekrar keşif · %25 puan</string>
 
     <!-- Science Uncovered -->
-    <string name="science_run_score">"TUR PUANI  %1$d"</string>
+    <string name="science_run_score">TUR PUANI  %1$d</string>
     <string name="science_run_status">Bugünün turu · Gizem %1$d / %2$d · En iyi %3$d</string>
     <string name="science_possible_points">olası puan</string>
     <!-- %1$s = science_letter_count, %2$s = science_word_count -->

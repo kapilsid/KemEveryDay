@@ -1,1 +1,2 @@
 NSUserTrackingUsageDescription = "इससे हम आपको ज़्यादा प्रासंगिक विज्ञापन दिखा सकते हैं। मना करने पर भी गेम वैसे ही चलेगा।";
+NSPhotoLibraryAddUsageDescription = "आपके नतीजे का कार्ड आपकी फ़ोटो में सहेजता है।";

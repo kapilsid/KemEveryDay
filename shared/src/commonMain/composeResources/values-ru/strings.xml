@@ -168,7 +168,7 @@
     <string name="hunt_msg_repeat_discovery">Повторное открытие · 25% очков</string>
 
     <!-- Science Uncovered -->
-    <string name="science_run_score">"ОЧКИ ЗАБЕГА  %1$d"</string>
+    <string name="science_run_score">ОЧКИ ЗАБЕГА  %1$d</string>
     <string name="science_run_status">Сегодняшний забег · Загадка %1$d из %2$d · Рекорд %3$d</string>
     <string name="science_possible_points">можно получить очков</string>
     <!-- %1$s = science_letter_count, %2$s = science_word_count -->

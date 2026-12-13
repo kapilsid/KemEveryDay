@@ -156,7 +156,7 @@
     <string name="hunt_msg_repeat_discovery">Descoberta repetida · 25% dos pontos</string>
 
     <!-- Science Uncovered -->
-    <string name="science_run_score">"PONTOS DA RODADA  %1$d"</string>
+    <string name="science_run_score">PONTOS DA RODADA  %1$d</string>
     <string name="science_run_status">Rodada de hoje · Mistério %1$d de %2$d · Recorde %3$d</string>
     <string name="science_possible_points">pontos possíveis</string>
     <!-- %1$s = science_letter_count, %2$s = science_word_count -->

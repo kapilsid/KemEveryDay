@@ -144,7 +144,7 @@
     <string name="hunt_msg_repeat_discovery">کشف تکراری · 25% امتیاز</string>
 
     <!-- Science Uncovered -->
-    <string name="science_run_score">"امتیاز دور  %1$d"</string>
+    <string name="science_run_score">امتیاز دور  %1$d</string>
     <string name="science_run_status">دور امروز · معمای %1$d از %2$d · بهترین %3$d</string>
     <string name="science_possible_points">امتیاز ممکن</string>
     <!-- %1$s = science_letter_count, %2$s = science_word_count -->

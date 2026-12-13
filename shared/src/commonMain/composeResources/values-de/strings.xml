@@ -143,7 +143,7 @@
     <string name="hunt_msg_repeat_discovery">Wiederholte Entdeckung · 25 % der Punkte</string>
 
     <!-- Science Uncovered -->
-    <string name="science_run_score">"PUNKTE  %1$d"</string>
+    <string name="science_run_score">PUNKTE  %1$d</string>
     <string name="science_run_status">Heutige Runde · Rätsel %1$d von %2$d · Bestwert %3$d</string>
     <string name="science_possible_points">mögliche Punkte</string>
     <!-- %1$s = science_letter_count, %2$s = science_word_count -->

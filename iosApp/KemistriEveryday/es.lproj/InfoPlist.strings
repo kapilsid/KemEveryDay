@@ -1,1 +1,2 @@
 NSUserTrackingUsageDescription = "Nos permite mostrarte anuncios más relevantes. El juego funciona igual si dices que no.";
+NSPhotoLibraryAddUsageDescription = "Guarda la tarjeta de tu resultado en tus fotos.";

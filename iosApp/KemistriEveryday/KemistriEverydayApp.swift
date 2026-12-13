@@ -1,5 +1,7 @@
+import FirebaseAuth
 import FirebaseCore
 import FirebaseCrashlytics
+import FirebaseFirestore
 import Shared
 import SwiftUI
 
@@ -33,9 +35,25 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
             AppCheckSetup.install()
             FirebaseApp.configure()
+            #if DEBUG
+            Self.useEmulatorsIfAsked()
+            #endif
         }
         return true
     }
+
+    #if DEBUG
+    /// Set FIREBASE_EMULATOR=127.0.0.1 in the scheme to test the leaderboard without touching real scores.
+    private static func useEmulatorsIfAsked() {
+        guard let host = ProcessInfo.processInfo.environment["FIREBASE_EMULATOR"] else { return }
+        Auth.auth().useEmulator(withHost: host, port: 9099)
+        let settings = Firestore.firestore().settings
+        settings.host = "\(host):8089"
+        settings.isSSLEnabled = false
+        settings.cacheSettings = MemoryCacheSettings()
+        Firestore.firestore().settings = settings
+    }
+    #endif
 }
 
 private struct GameView: UIViewControllerRepresentable {

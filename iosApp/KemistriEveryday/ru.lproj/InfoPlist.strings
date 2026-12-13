@@ -1,1 +1,2 @@
 NSUserTrackingUsageDescription = "Это позволит показывать более подходящую рекламу. Если вы откажетесь, игра будет работать так же.";
+NSPhotoLibraryAddUsageDescription = "Сохраняет карточку с вашим результатом в Фото.";
