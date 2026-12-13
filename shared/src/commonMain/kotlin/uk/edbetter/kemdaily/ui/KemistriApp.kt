@@ -45,7 +45,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.zIndex
@@ -524,12 +523,14 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
         containerColor = Color(0xFFF4FCFF),
     ) { padding ->
         state?.let { game ->
+            // Small phones, such as an iPhone SE, give the space of two text lines and a button row to the board.
+            val compact = screenHeight() < 700.dp
             Column(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp).navigationBarsPadding(),
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(Modifier.height(8.dp))
-                if (daily) {
+                if (daily && !compact) {
                     Text(
                         stringResource(
                             Res.string.hunt_shared_puzzle,
@@ -543,10 +544,11 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
                     TodayStrip(game, weekly.takeIf { daily && !challenge }, onClick = { showToday = true })
                     Spacer(Modifier.height(6.dp))
                 }
-                StatsRow(game, onFoundClick = { showDiscoveries = true }, reducedMotion = settings.calmMotion)
+                StatsRow(game, onFoundClick = { showDiscoveries = true }, reducedMotion = settings.calmMotion, compact = compact)
                 Spacer(Modifier.height(5.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
+                // On small phones the Found pill already shows the goal.
+                if (!compact || game.consecutiveUnique >= 2) Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (!compact) Text(
                         if (game.missionTarget == MISSION_TARGET) stringResource(Res.string.hunt_mission_goal)
                         else stringResource(Res.string.hunt_mission_goal_n, game.missionTarget),
                         fontSize = 11.sp, color = Navy.copy(alpha = .65f),
@@ -575,7 +577,7 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
                 SelectionTray(game, beginner = book.size < 3)
                 RecentDiscoveries(game, onBurn = viewModel::burn)
                 // Fixed height, so the board keeps one size when messages come and go.
-                Box(Modifier.fillMaxWidth().height(44.dp).padding(top = 4.dp), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.fillMaxWidth().height(if (compact) 30.dp else 44.dp).padding(top = 4.dp), contentAlignment = Alignment.TopCenter) {
                     androidx.compose.animation.AnimatedVisibility(game.message != null, enter = fadeIn(), exit = fadeOut()) {
                         val message = game.message.orEmpty()
                         val coach = coachMessage(message)
@@ -584,21 +586,42 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
                     }
                 }
                 Spacer(Modifier.weight(.01f))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    OutlinedButton(viewModel::hint, Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
-                        Icon(Icons.Default.Lightbulb, null); Spacer(Modifier.width(5.dp)); Text("${stringResource(Res.string.hunt_hint)} (${game.hintsLeft})")
-                    }
-                    OutlinedButton(viewModel::shuffle, Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
-                        Icon(Icons.Default.Shuffle, null); Spacer(Modifier.width(5.dp)); Text(
-                            if (game.shufflesLeft > 0) "${stringResource(Res.string.hunt_shuffle)} (${game.shufflesLeft})"
-                            else stringResource(Res.string.hunt_shuffle_paid),
-                        )
+                val hint: @Composable (Modifier) -> Unit = { modifier ->
+                    val label = stringResource(Res.string.hunt_hint)
+                    OutlinedButton(viewModel::hint, modifier, contentPadding = PaddingValues(8.dp)) {
+                        Icon(Icons.Default.Lightbulb, label.takeIf { compact }); Spacer(Modifier.width(5.dp))
+                        Text(if (compact) "${game.hintsLeft}" else "$label (${game.hintsLeft})")
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    OutlinedButton(viewModel::clearSelection, Modifier.weight(.8f)) { Text(stringResource(Res.string.hunt_clear), color = Coral) }
-                    Button(viewModel::submit, Modifier.weight(1.35f), colors = ButtonDefaults.buttonColors(containerColor = Green)) {
-                        Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(6.dp)); Text(stringResource(Res.string.hunt_discover))
+                val shuffle: @Composable (Modifier) -> Unit = { modifier ->
+                    val label = stringResource(if (game.shufflesLeft > 0) Res.string.hunt_shuffle else Res.string.hunt_shuffle_paid)
+                    OutlinedButton(viewModel::shuffle, modifier, contentPadding = PaddingValues(8.dp)) {
+                        Icon(Icons.Default.Shuffle, label.takeIf { compact }); Spacer(Modifier.width(5.dp))
+                        Text(if (compact) (if (game.shufflesLeft > 0) "${game.shufflesLeft}" else "−1") else if (game.shufflesLeft > 0) "$label (${game.shufflesLeft})" else label)
+                    }
+                }
+                if (!compact) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        hint(Modifier.weight(1f))
+                        shuffle(Modifier.weight(1f))
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(vertical = if (compact) 4.dp else 9.dp), horizontalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 9.dp)) {
+                    if (compact) {
+                        hint(Modifier.weight(.55f))
+                        shuffle(Modifier.weight(.55f))
+                    }
+                    OutlinedButton(
+                        viewModel::clearSelection, Modifier.weight(.8f),
+                        contentPadding = if (compact) PaddingValues(4.dp) else ButtonDefaults.ContentPadding,
+                    ) { Text(stringResource(Res.string.hunt_clear), color = Coral, maxLines = 1) }
+                    Button(
+                        viewModel::submit, Modifier.weight(1.35f),
+                        colors = ButtonDefaults.buttonColors(containerColor = Green),
+                        contentPadding = if (compact) PaddingValues(4.dp) else ButtonDefaults.ContentPadding,
+                    ) {
+                        if (!compact) { Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(6.dp)) }
+                        Text(stringResource(Res.string.hunt_discover), maxLines = 1)
                     }
                 }
             }
@@ -647,20 +670,20 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
 }
 
 @Composable
-private fun StatsRow(game: GameState, onFoundClick: () -> Unit, reducedMotion: Boolean = false) {
+private fun StatsRow(game: GameState, onFoundClick: () -> Unit, reducedMotion: Boolean, compact: Boolean) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        StatPill(stringResource(Res.string.hunt_stat_moves), game.movesRemaining.toString(), Modifier.weight(1f), reducedMotion)
+        StatPill(stringResource(Res.string.hunt_stat_moves), game.movesRemaining.toString(), Modifier.weight(1f), reducedMotion, compact)
         // The score rolls up to its new value and bounces.
-        StatPill(stringResource(Res.string.hunt_stat_score), rollingNumber(game.score, reducedMotion).toString(), Modifier.weight(1f), reducedMotion, bumpKey = game.score)
-        StatPill(stringResource(Res.string.hunt_stat_found), "${game.uniqueDiscoveries.size}/${game.missionTarget}", Modifier.weight(1f).clickable(onClick = onFoundClick), reducedMotion)
+        StatPill(stringResource(Res.string.hunt_stat_score), rollingNumber(game.score, reducedMotion).toString(), Modifier.weight(1f), reducedMotion, compact, bumpKey = game.score)
+        StatPill(stringResource(Res.string.hunt_stat_found), "${game.uniqueDiscoveries.size}/${game.missionTarget}", Modifier.weight(1f).clickable(onClick = onFoundClick), reducedMotion, compact)
     }
 }
 
 @Composable
-private fun StatPill(label: String, value: String, modifier: Modifier, reducedMotion: Boolean = false, bumpKey: Any = value) {
+private fun StatPill(label: String, value: String, modifier: Modifier, reducedMotion: Boolean = false, compact: Boolean = false, bumpKey: Any = value) {
     Card(modifier, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(13.dp)) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label, fontSize = 11.sp, color = Navy.copy(alpha = .65f))
+        Column(Modifier.fillMaxWidth().padding(vertical = if (compact) 3.dp else 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(label, fontSize = 11.sp, lineHeight = if (compact) 13.sp else 24.sp, color = Navy.copy(alpha = .65f))
             Text(value, Modifier.bumpOn(bumpKey, reducedMotion), fontSize = 19.sp, fontWeight = FontWeight.Black)
         }
     }
@@ -682,7 +705,7 @@ private fun AtomBoard(game: GameState, onSelect: (Cell) -> Unit, reducedMotion: 
     val measurer = rememberTextMeasurer()
     Column(
         // Keep the whole hunt on screen when the window is short (tablets in landscape).
-        modifier.widthIn(max = (screenHeight() - 480.dp).coerceAtLeast(240.dp))
+        modifier.widthIn(max = (screenHeight() - 480.dp).coerceAtLeast(300.dp))
             .fillMaxWidth().aspectRatio(1f, matchHeightConstraintsFirst = true)
             .graphicsLayer { translationX = effects.shake }
             .background(Color.White, RoundedCornerShape(20.dp)).padding(7.dp)
@@ -818,36 +841,36 @@ private fun AtomTileFace(tile: AtomTile, selected: Boolean) {
     Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(background), contentAlignment = Alignment.Center) {
         if (tile.isHiddenMystery) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("?", fontSize = 21.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text("?", fontSize = 21.sp, lineHeight = 24.sp, fontWeight = FontWeight.Black, color = Color.White)
                 Text(
                     stringResource(if (tile.symbol in METALS) Res.string.tile_metal else Res.string.tile_nonmetal),
-                    fontSize = 7.sp, color = Color.White.copy(alpha = .85f), fontWeight = FontWeight.Bold, maxLines = 1,
+                    fontSize = 7.sp, lineHeight = 9.sp, color = Color.White.copy(alpha = .85f), fontWeight = FontWeight.Bold, maxLines = 1,
                 )
             }
         } else if (tile.isCatalyst && !selected) {
             Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFFE9EDF2), Color(0xFFB9C2CE)))), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(tile.symbol, fontSize = 18.sp, fontWeight = FontWeight.Black, color = CatalystOrange)
-                    Text("⚡", fontSize = 9.sp)
+                    Text(tile.symbol, fontSize = 18.sp, lineHeight = 21.sp, softWrap = false, fontWeight = FontWeight.Black, color = CatalystOrange)
+                    Text("⚡", fontSize = 9.sp, lineHeight = 11.sp)
                 }
             }
         } else if (tile.isNoble) {
             Box(Modifier.fillMaxSize().background(Color(0xFFFFE3D6)), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(tile.symbol, fontSize = 17.sp, fontWeight = FontWeight.Black, color = Color(0xFFFF6F3C))
-                    Text("🎈", fontSize = 9.sp)
+                    Text(tile.symbol, fontSize = 17.sp, lineHeight = 20.sp, softWrap = false, fontWeight = FontWeight.Black, color = Color(0xFFFF6F3C))
+                    Text("🎈", fontSize = 9.sp, lineHeight = 11.sp)
                 }
             }
         } else if (tile.isLocked) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(tile.symbol, fontSize = 15.sp, fontWeight = FontWeight.Black, color = Navy.copy(alpha = .45f))
+                Text(tile.symbol, fontSize = 15.sp, lineHeight = 18.sp, softWrap = false, fontWeight = FontWeight.Black, color = Navy.copy(alpha = .45f))
                 Text(
                     "🔒" + tile.unlockBy?.let(SubstanceCatalog::byId)?.formula?.withSubscripts().orEmpty(),
-                    fontSize = 8.sp, color = Navy, fontWeight = FontWeight.Bold, maxLines = 1,
+                    fontSize = 8.sp, lineHeight = 10.sp, color = Navy, fontWeight = FontWeight.Bold, maxLines = 1,
                 )
             }
         } else {
-            Text(tile.symbol, fontSize = 19.sp, fontWeight = FontWeight.Black, color = if (selected) Color.White else Navy)
+            Text(tile.symbol, fontSize = 19.sp, softWrap = false, fontWeight = FontWeight.Black, color = if (selected) Color.White else Navy)
         }
         val badge = when {
             tile.special == TileSpecial.GOLDEN -> "⭐"
@@ -869,20 +892,21 @@ private fun SelectionTray(game: GameState, beginner: Boolean = false) {
             is Recognition.NotYetRecognized -> null
         }
     } else null
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF7FF)), shape = RoundedCornerShape(13.dp)) {
+    // One height for both states, so the board does not change size under the player's finger.
+    Card(Modifier.fillMaxWidth().height(66.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF7FF)), shape = RoundedCornerShape(13.dp)) {
         if (symbols.isEmpty()) {
-            Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 10.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                 Text(stringResource(Res.string.hunt_select_neighbours), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = Navy)
                 // New players get a starter molecule to try, so the first discovery comes quickly.
                 if (beginner) {
                     Text(
                         stringResource(if (game.uniqueDiscoveries.isEmpty()) Res.string.tip_beginner else Res.string.tip_beginner_2),
-                        fontSize = 11.sp, color = Coral, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+                        fontSize = 11.sp, lineHeight = 14.sp, color = Coral, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
                     )
                 }
             }
         } else {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(symbols.joinToString(" + "), fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 Text("→", color = Navy.copy(alpha = .55f), fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 8.dp))
                 if (recognized == null) {
@@ -892,11 +916,11 @@ private fun SelectionTray(game: GameState, beginner: Boolean = false) {
                     val preview = GameEngine.preview(game, recognized)
                     val points = preview.awarded
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(recognized.formula.withSubscripts(), fontWeight = FontWeight.Black, fontSize = 16.sp)
-                        Text(recognized.displayName, fontSize = 10.sp, color = Navy.copy(alpha = .65f))
+                        Text(recognized.formula.withSubscripts(), fontWeight = FontWeight.Black, fontSize = 16.sp, lineHeight = 22.sp)
+                        Text(recognized.displayName, fontSize = 10.sp, lineHeight = 14.sp, color = Navy.copy(alpha = .65f))
                         Text(
                             (if (preview.golden) "⭐×2 " else "") + pluralStringResource(Res.plurals.common_points_awarded, points, points),
-                            fontSize = 10.sp, color = Green, fontWeight = FontWeight.Bold,
+                            fontSize = 10.sp, lineHeight = 14.sp, color = Green, fontWeight = FontWeight.Bold,
                         )
                     }
                 }
@@ -928,7 +952,7 @@ private fun RecentDiscoveries(game: GameState, onBurn: () -> Unit = {}) {
             Text(stringResource(Res.string.hunt_stat_found), fontSize = 10.sp, color = Navy.copy(alpha = .55f), fontWeight = FontWeight.Bold)
             recent.forEach { substance ->
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(9.dp)) {
-                    Text(substance.formula.withSubscripts(), Modifier.padding(horizontal = 9.dp, vertical = 4.dp), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(substance.formula.withSubscripts(), Modifier.padding(horizontal = 9.dp, vertical = 4.dp), fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

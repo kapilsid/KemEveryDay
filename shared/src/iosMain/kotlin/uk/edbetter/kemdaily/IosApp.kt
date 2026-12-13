@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.ComposeUIViewController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -63,7 +65,7 @@ class IosApp(private val bridge: IosBridge) {
         key(platform.languageVersion) {
             val direction = if (currentLanguage() in setOf("fa", "ar", "he", "ur")) LayoutDirection.Rtl else LayoutDirection.Ltr
             CompositionLocalProvider(LocalPlatformUi provides platform, LocalLayoutDirection provides direction) {
-                KemistriTheme {
+                KemistriTheme(iosTypography) {
                     Box(Modifier.fillMaxSize()) {
                         KemistriApp(viewModel)
                         Toast(Modifier.align(Alignment.BottomCenter))
@@ -94,4 +96,25 @@ class IosApp(private val bridge: IosBridge) {
 
     /** Called when the app opens or goes to the background, to keep the reminder up to date. */
     fun refreshReminder() = IosReminder.refresh(repository)
+}
+
+/** Material spaces letters for Android's narrower Roboto; Apple's system font looks stretched with the same gaps. */
+private val iosTypography = with(Typography()) {
+    Typography(
+        displayLarge = displayLarge.copy(letterSpacing = 0.sp),
+        displayMedium = displayMedium.copy(letterSpacing = 0.sp),
+        displaySmall = displaySmall.copy(letterSpacing = 0.sp),
+        headlineLarge = headlineLarge.copy(letterSpacing = 0.sp),
+        headlineMedium = headlineMedium.copy(letterSpacing = 0.sp),
+        headlineSmall = headlineSmall.copy(letterSpacing = 0.sp),
+        titleLarge = titleLarge.copy(letterSpacing = 0.sp),
+        titleMedium = titleMedium.copy(letterSpacing = 0.sp),
+        titleSmall = titleSmall.copy(letterSpacing = 0.sp),
+        bodyLarge = bodyLarge.copy(letterSpacing = 0.sp),
+        bodyMedium = bodyMedium.copy(letterSpacing = 0.sp),
+        bodySmall = bodySmall.copy(letterSpacing = 0.sp),
+        labelLarge = labelLarge.copy(letterSpacing = 0.sp),
+        labelMedium = labelMedium.copy(letterSpacing = 0.sp),
+        labelSmall = labelSmall.copy(letterSpacing = 0.sp),
+    )
 }

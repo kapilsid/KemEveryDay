@@ -30,6 +30,6 @@ private val Colors = lightColorScheme(
 )
 
 @Composable
-fun KemistriTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = Colors, typography = Typography(), content = content)
+fun KemistriTheme(typography: Typography = Typography(), content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = Colors, typography = typography, content = content)
 }

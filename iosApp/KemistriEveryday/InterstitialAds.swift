@@ -35,9 +35,18 @@ final class InterstitialAds: NSObject, FullScreenContentDelegate {
 
     private func askToTrack() {
         guard ConsentInformation.shared.canRequestAds else { return }
+        // Someone who has just refused consent should not be asked a second time.
+        guard !refusedConsent else { return startSDK() }
         ATTrackingManager.requestTrackingAuthorization { [weak self] _ in
             DispatchQueue.main.async { self?.startSDK() }
         }
+    }
+
+    /// The consent form saves its result under these standard IAB names; the first purpose is device storage.
+    private var refusedConsent: Bool {
+        let saved = UserDefaults.standard
+        return saved.integer(forKey: "IABTCF_gdprApplies") == 1
+            && saved.string(forKey: "IABTCF_PurposeConsents")?.hasPrefix("1") != true
     }
 
     private func startSDK() {
