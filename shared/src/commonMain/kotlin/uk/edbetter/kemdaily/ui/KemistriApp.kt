@@ -2391,13 +2391,17 @@ private fun ElementCompoundsCard(compounds: List<Substance>) {
 
 private class CloudPoint(val x: Float, val y: Float, val size: Float, val phase: Float, val outer: Boolean)
 
+/** A normally distributed number (Box–Muller), which Kotlin's shared Random lacks. */
+private fun kotlin.random.Random.nextGaussian(): Double =
+    kotlin.math.sqrt(-2 * kotlin.math.ln(1 - nextDouble())) * cos(2 * PI * nextDouble())
+
 /**
  * Schrödinger-style electron cloud: each dot is a likely place to find an electron. Inner electrons form
  * a soft spherical haze; the outermost subshell is drawn in its orbital shape (s sphere, p dumbbell,
  * d cloverleaf, f six lobes) as the 2D projection |cos(lθ)|.
  */
 private fun electronCloud(shells: List<Int>, outerL: Int, seed: Int): List<CloudPoint> {
-    val random = java.util.Random(seed.toLong())
+    val random = kotlin.random.Random(seed)
     val points = mutableListOf<CloudPoint>()
     val shellCount = shells.size
     // Inner haze: denser near the nucleus, one soft band per shell.

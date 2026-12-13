@@ -346,7 +346,7 @@ fun HomeTodayCard(plan: DailyPlan?, weekly: WeeklyProgress, bookFilled: Int, onP
 fun DiscoveryBookScreen(nav: NavHostController, viewModel: MainViewModel) {
     val book by viewModel.book.collectAsStateWithLifecycle()
     val filled = DiscoveryBook.filledKeys(book)
-    val groups = DiscoveryBook.entries.groupBy { it.category }.toSortedMap(compareBy(SubstanceCategory::ordinal))
+    val groups = DiscoveryBook.entries.groupBy { it.category }.entries.sortedBy { it.key.ordinal }
     Scaffold(
         topBar = { AppBar(stringResource(Res.string.book_title), back = { nav.popBackStack() }) },
         containerColor = Color(0xFFF4FCFF),
@@ -518,7 +518,7 @@ fun Burst(color: Color, modifier: Modifier = Modifier, sparks: Int = 26) {
         val t = progress.value
         val reach = size.minDimension * .55f
         angles.forEachIndexed { index, angle ->
-            val radians = Math.toRadians(angle.toDouble())
+            val radians = angle.toDouble() * kotlin.math.PI / 180
             val distance = reach * t * (0.75f + (index % 4) * .1f)
             val centre = androidx.compose.ui.geometry.Offset(
                 size.width / 2 + (kotlin.math.cos(radians) * distance).toFloat(),

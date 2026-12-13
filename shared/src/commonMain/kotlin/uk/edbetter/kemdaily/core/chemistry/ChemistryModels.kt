@@ -14,7 +14,7 @@ data class Composition(val atoms: Map<String, Int>) {
 
     /** Stable lookup key. This deliberately represents composition, not bonding. */
     val key: String
-        get() = atoms.toSortedMap().entries.joinToString("|") { (symbol, count) -> "$symbol:$count" }
+        get() = atoms.entries.sortedBy { it.key }.joinToString("|") { (symbol, count) -> "$symbol:$count" }
 
     val formula: String
         get() {
