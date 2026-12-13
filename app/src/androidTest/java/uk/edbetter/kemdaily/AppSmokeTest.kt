@@ -1,12 +1,18 @@
 package uk.edbetter.kemdaily
 
+import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,22 +37,39 @@ class AppSmokeTest {
 
     @Test
     fun elementOfDayOpens() {
-        composeRule.onNodeWithText("Element a Day").assertIsDisplayed().performClick()
+        openFromHome("Element a Day")
         composeRule.onNodeWithText("TODAY'S ELEMENT").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
     }
 
     @Test
     fun scienceUncoveredOpens() {
-        composeRule.onNodeWithText("Science Uncovered").assertIsDisplayed().performClick()
+        openFromHome("Science Uncovered")
         composeRule.onNodeWithText("RUN SCORE", substring = true).assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
     }
 
     @Test
     fun streakCalendarOpens() {
-        composeRule.onNodeWithText("Streak").assertIsDisplayed().performClick()
+        openFromHome("Streak")
         composeRule.onNodeWithText("Best streak").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Previous month").assertIsDisplayed()
+    }
+
+    /** The cards lower down on Home only exist once the list has scrolled to them. */
+    private fun openFromHome(card: String) {
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(card))
+        composeRule.onNodeWithText(card).assertIsDisplayed().performClick()
+    }
+
+    private companion object {
+        /** A fresh install opens on the intro comic, which would cover Home. */
+        @JvmStatic
+        @BeforeClass
+        fun skipIntro() {
+            InstrumentationRegistry.getInstrumentation().targetContext
+                .getSharedPreferences("kemistri_everyday", Context.MODE_PRIVATE)
+                .edit().putBoolean("intro_seen_v1", true).commit()
+        }
     }
 }
