@@ -21,7 +21,11 @@ object AtomConfig {
     )
 }
 
-class BoardGenerator(private val random: DeterministicRandom) {
+class BoardGenerator(
+    private val random: DeterministicRandom,
+    private val weights: Map<String, Int> = AtomConfig.weights,
+    private val caps: Map<String, Int> = AtomConfig.caps,
+) {
     private var nextId = 1L
 
     fun create(): List<AtomTile> {
@@ -52,6 +56,107 @@ class BoardGenerator(private val random: DeterministicRandom) {
         return create()
     }
 
+    /**
+     * A themed starting board: today's featured molecule and reaction pair are guaranteed to be
+     * findable, then the day's special tiles are placed. [placement] is a separate random stream,
+     * so the twists are the same for everyone playing this seed.
+     */
+    fun createThemed(plan: DailyPlan, placement: DeterministicRandom): List<AtomTile> {
+        val board = create().toMutableList()
+        val reserved = mutableSetOf<Int>()
+        // Placing one molecule can overwrite another that was there by chance, so check again.
+        repeat(plan.targets.size) {
+            for (target in plan.targets) {
+                if (PathFinder.find(board, target.composition) != null) continue
+                val path = randomPath(target.composition.atomCount, reserved, placement) ?: continue
+                val symbols = target.composition.atoms.flatMap { (symbol, count) -> List(count) { symbol } }.shuffled(placement)
+                path.forEachIndexed { offset, index -> board[index] = board[index].copy(symbol = symbols[offset]) }
+                reserved += path
+            }
+        }
+        placeSpecials(board, plan, placement, reserved)
+        return board
+    }
+
+    private fun placeSpecials(board: MutableList<AtomTile>, plan: DailyPlan, placement: DeterministicRandom, reserved: Set<Int>) {
+        // Twists go on free cells first, so they rarely sit on the molecules placed for today.
+        val free = (0 until BOARD_CELLS).filterNot { it in reserved }.shuffled(placement)
+        val order = (free + reserved.toList().shuffled(placement)).toMutableList()
+        val specials = TileSpecial.entries.flatMap { special -> List(plan.specials[special] ?: 0) { special } }
+        for (special in specials) {
+            if (special == TileSpecial.LOCKED) {
+                placeLock(board, plan, placement, order)
+            } else if (special == TileSpecial.CATALYST) {
+                placeBlocker(board, plan, order, CATALYST_SYMBOL, special)
+            } else if (special == TileSpecial.NOBLE) {
+                placeBlocker(board, plan, order, if (placement.nextInt(2) == 0) "Ne" else "Ar", special)
+            } else {
+                val index = order.removeFirstOrNull() ?: return
+                board[index] = board[index].copy(special = special)
+            }
+        }
+    }
+
+    /** Replaces an atom with a catalyst or noble gas where today's molecules can still be made. */
+    private fun placeBlocker(board: MutableList<AtomTile>, plan: DailyPlan, order: MutableList<Int>, symbol: String, special: TileSpecial) {
+        for (index in order.toList()) {
+            val original = board[index]
+            board[index] = original.copy(symbol = symbol, special = special)
+            val locksOpenable = board.filter { it.isLocked }.all { lock ->
+                SubstanceCatalog.byId(lock.unlockBy.orEmpty())?.let { PathFinder.find(board, it.composition) != null } == true
+            }
+            if (locksOpenable && plan.targets.all { PathFinder.find(board, it.composition) != null } && PathFinder.firstKnownPath(board) != null) {
+                order.remove(index)
+                return
+            }
+            board[index] = original
+        }
+    }
+
+    /** Locks a tile whose unlock substance can be found without it; skipped when no cell qualifies. */
+    private fun placeLock(board: MutableList<AtomTile>, plan: DailyPlan, placement: DeterministicRandom, order: MutableList<Int>) {
+        val candidates = LOCK_KEYS.shuffled(placement)
+        for (index in order.toList()) {
+            val original = board[index]
+            board[index] = original.copy(special = TileSpecial.LOCKED)
+            val targetsStillFindable = plan.targets.all { PathFinder.find(board, it.composition) != null }
+            val unlock = candidates.firstOrNull { id ->
+                SubstanceCatalog.byId(id)?.let { PathFinder.find(board, it.composition) != null } == true
+            }
+            if (targetsStillFindable && unlock != null) {
+                board[index] = board[index].copy(unlockBy = unlock)
+                order.remove(index)
+                return
+            }
+            board[index] = original
+        }
+    }
+
+    /** A random chain of neighbouring cells avoiding [reserved], or null if none fits. */
+    private fun randomPath(length: Int, reserved: Set<Int>, placement: DeterministicRandom): List<Int>? {
+        var budget = 4_000
+        fun extend(path: MutableList<Cell>): Boolean {
+            if (path.size == length) return true
+            if (--budget <= 0) return false
+            val last = path.last()
+            val next = (0 until BOARD_CELLS).map(Cell::fromIndex)
+                .filter { it.adjacentTo(last) && it !in path && it.index !in reserved }
+                .shuffled(placement)
+            for (cell in next) {
+                path += cell
+                if (extend(path)) return true
+                path.removeAt(path.lastIndex)
+            }
+            return false
+        }
+        for (start in (0 until BOARD_CELLS).filterNot { it in reserved }.shuffled(placement)) {
+            val path = mutableListOf(Cell.fromIndex(start))
+            if (extend(path)) return path.map { it.index }
+            if (budget <= 0) return null
+        }
+        return null
+    }
+
     private fun constructWith(composition: Composition): List<AtomTile> {
         val symbols = composition.atoms.flatMap { (symbol, count) -> List(count) { symbol } }
         val counts = symbols.groupingBy { it }.eachCount().toMutableMap()
@@ -63,8 +168,8 @@ class BoardGenerator(private val random: DeterministicRandom) {
         List(amount) { AtomTile(nextId++, choose(counts)) }
 
     private fun choose(counts: MutableMap<String, Int>): String {
-        val eligible = AtomConfig.weights.filterKeys { symbol ->
-            (counts[symbol] ?: 0) < AtomConfig.caps.getValue(symbol)
+        val eligible = weights.filterKeys { symbol ->
+            (counts[symbol] ?: 0) < caps.getValue(symbol)
         }
         val total = eligible.values.sum()
         var roll = random.nextInt(total)
@@ -77,6 +182,13 @@ class BoardGenerator(private val random: DeterministicRandom) {
     }
 }
 
+/** Common substances a locked tile can ask for. */
+private val LOCK_KEYS = listOf(
+    "water", "carbon_dioxide", "methane", "ammonia", "hydrogen_chloride", "sodium_chloride",
+    "hydrogen", "oxygen", "carbon_monoxide", "magnesium_oxide", "calcium_oxide", "nitrogen",
+)
+
+/** Locked tiles cannot be used until opened, so they are never part of a path. */
 object PathFinder {
     fun firstKnownPath(board: List<AtomTile>, excludedIds: Set<String> = emptySet()): List<Cell>? {
         val targets = SubstanceCatalog.all
@@ -90,6 +202,7 @@ object PathFinder {
         if (target.atomCount > board.size) return null
         for (start in board.indices) {
             val counts = target.atoms.toMutableMap()
+            if (board[start].blocksPaths) continue
             val symbol = board[start].symbol
             if ((counts[symbol] ?: 0) == 0) continue
             counts[symbol] = counts.getValue(symbol) - 1
@@ -110,7 +223,7 @@ object PathFinder {
         for (row in (last.row - 1)..(last.row + 1)) for (column in (last.column - 1)..(last.column + 1)) {
             if (row !in 0 until BOARD_SIZE || column !in 0 until BOARD_SIZE) continue
             val cell = Cell(row, column)
-            if (cell in path) continue
+            if (cell in path || board[cell.index].blocksPaths) continue
             val symbol = board[cell.index].symbol
             if ((remaining[symbol] ?: 0) <= 0) continue
             path += cell

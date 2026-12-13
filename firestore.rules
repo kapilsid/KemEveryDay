@@ -41,7 +41,7 @@ service cloud.firestore {
     }
 
     // Mirrors ChampionLimits in ScienceLeaderboardGateway.kt: 20 board moves, at most 130 points for a
-    // first find and 30 for a repeat, at most 3 Science Uncovered mysteries a day and 175 points per solved mystery (base, perfect and life bonuses).
+    // first find and 30 for a repeat, plus up to 405 per board from themed twists (golden tiles, detective, reaction pair, chain reaction, combustion), at most 3 Science Uncovered mysteries a day and 175 points per solved mystery (base, perfect and life bonuses).
     function validChampionScore(uid, date) {
       let d = request.resource.data;
       return d.keys().hasOnly([
@@ -58,7 +58,7 @@ service cloud.firestore {
         && d.moleculeScore is int && d.moleculeScore >= 0
         && ((d.uniqueDiscoveries == 0 && d.moleculeScore == 0)
           || (d.uniqueDiscoveries > 0
-            && d.moleculeScore <= d.uniqueDiscoveries * 130 + (20 - d.uniqueDiscoveries) * 30))
+            && d.moleculeScore <= d.uniqueDiscoveries * 130 + (20 - d.uniqueDiscoveries) * 30 + 405))
         && d.mysteriesSolved is int && d.mysteriesSolved >= 0 && d.mysteriesSolved <= 3
         && d.scienceScore is int && d.scienceScore >= 0
         && d.scienceScore <= d.mysteriesSolved * 175
@@ -86,7 +86,7 @@ service cloud.firestore {
         && d.moleculeScore is int && d.moleculeScore >= 0
         && ((d.uniqueDiscoveries == 0 && d.moleculeScore == 0)
           || (d.uniqueDiscoveries > 0
-            && d.moleculeScore <= d.uniqueDiscoveries * 130 + (d.daysPlayed * 20 - d.uniqueDiscoveries) * 30))
+            && d.moleculeScore <= d.uniqueDiscoveries * 130 + (d.daysPlayed * 20 - d.uniqueDiscoveries) * 30 + d.daysPlayed * 405))
         && d.mysteriesSolved is int && d.mysteriesSolved >= 0
         && d.mysteriesSolved <= d.daysPlayed * 3
         && d.scienceScore is int && d.scienceScore >= 0

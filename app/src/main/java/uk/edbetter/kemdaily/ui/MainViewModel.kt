@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import uk.edbetter.kemdaily.DailyReminder
 import uk.edbetter.kemdaily.KemistriAnalytics
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +17,14 @@ import uk.edbetter.kemdaily.core.game.ChallengeCode
 import uk.edbetter.kemdaily.core.game.DailyRecord
 import uk.edbetter.kemdaily.core.game.DailySeed
 import uk.edbetter.kemdaily.core.game.GameEngine
+import uk.edbetter.kemdaily.core.game.DailyPlan
+import uk.edbetter.kemdaily.core.game.DailyPlans
+import uk.edbetter.kemdaily.core.game.WeeklyGoal
+import uk.edbetter.kemdaily.core.game.DiscoveryBook
+import uk.edbetter.kemdaily.data.ElementOfDay
+import uk.edbetter.kemdaily.data.DailyElement
+import uk.edbetter.kemdaily.core.game.ScienceQuotient
+import uk.edbetter.kemdaily.core.game.ScienceRank
 import uk.edbetter.kemdaily.core.game.GameMode
 import uk.edbetter.kemdaily.core.game.GamePhase
 import uk.edbetter.kemdaily.core.game.GameState
@@ -50,7 +59,25 @@ data class ChallengeResult(val target: ChallengeCode, val outcome: ChallengeCode
 /** Where an accepted challenge is played. */
 enum class ChallengePlay { DAILY_BOARD, PAST_BOARD, SCIENCE }
 
-data class SettingsState(val sound: Boolean, val vibration: Boolean, val reducedMotion: Boolean, val languageTag: String = "system")
+/** Science Quotient with what it is made of. */
+data class SqState(val sq: Int, val rank: ScienceRank, val pages: Int, val reactions: Int, val weeks: Int, val elements: Int = 0)
+
+/** This week's goal and how far the player has got. */
+data class WeeklyProgress(val weekStart: LocalDate, val goal: WeeklyGoal, val found: Int, val weeksCompleted: Int) {
+    val complete: Boolean get() = found >= goal.target
+}
+
+data class SettingsState(
+    val sound: Boolean,
+    val vibration: Boolean,
+    val reducedMotion: Boolean,
+    val languageTag: String = "system",
+    val dailyReminder: Boolean = false,
+    /** Low-memory phones get the calm effects too, whatever the Reduced motion setting says. */
+    val lowRam: Boolean = false,
+) {
+    val calmMotion: Boolean get() = reducedMotion || lowRam
+}
 
 data class ScienceCloudState(
     val connecting: Boolean = true,
@@ -104,8 +131,153 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Set when a challenge is accepted, so the next start of that mode begins a new board. */
     private var freshStartMode: GameMode? = null
 
+    private val _book = MutableStateFlow(repository.discoveryBook())
+    /** Ids of everything the player has ever discovered. */
+    val book: StateFlow<Set<String>> = _book.asStateFlow()
+    private val _newToBook = MutableStateFlow<String?>(null)
+    /** The id of the last discovery when it was a new page in the Discovery Book. */
+    val newToBook: StateFlow<String?> = _newToBook.asStateFlow()
+    private val _weekly = MutableStateFlow(weeklySnapshot())
+    val weekly: StateFlow<WeeklyProgress> = _weekly.asStateFlow()
+    private val _sq = MutableStateFlow(sqSnapshot())
+    /** The player's Science Quotient and rank. */
+    val sq: StateFlow<SqState> = _sq.asStateFlow()
+    private val _sqGain = MutableStateFlow<Pair<String, Int>?>(null)
+    /** SQ the last discovery (by substance id) earned, if it taught the player something new. */
+    val sqGain: StateFlow<Pair<String, Int>?> = _sqGain.asStateFlow()
+    private val _rankUp = MutableStateFlow<ScienceRank?>(null)
+    /** Set when the player reaches a new rank, until the celebration is dismissed. */
+    val rankUp: StateFlow<ScienceRank?> = _rankUp.asStateFlow()
+    private val _twistIntro = MutableStateFlow(false)
+    /** True when today's theme and twists should be introduced on the Daily board. */
+    val twistIntro: StateFlow<Boolean> = _twistIntro.asStateFlow()
+
     init {
         connectScienceLeaderboard()
+    }
+
+    fun dismissTwistIntro() {
+        _twistIntro.value = false
+        activeDailyDate?.let(repository::markTwistIntroSeen)
+    }
+
+    /** Today's plan for the Home screen, or null before themed boards begin. */
+    fun todayPlan(): DailyPlan? = DailyPlans.forDate(todayUtc())
+
+    private fun weeklySnapshot(): WeeklyProgress {
+        val week = WeeklyGoal.weekStart(todayUtc())
+        val goal = WeeklyGoal.forWeek(week)
+        return WeeklyProgress(week, goal, goal.progress(repository.weeklyFinds(week)), repository.completedWeeks())
+    }
+
+    fun refreshWeekly() { _weekly.value = weeklySnapshot(); _sq.value = sqSnapshot() }
+
+    fun dismissRankUp() { _rankUp.value = null }
+
+    /** Burns the best fuel found on this board with the board's oxygen. */
+    fun burn() { flushClock(); engine?.burn(); publish() }
+    fun dismissBurn() { engine?.dismissBurn(); publish() }
+
+    private val _elementCards = MutableStateFlow(repository.elementCards())
+    /** Element symbols collected as mission rewards. */
+    val elementCards: StateFlow<Set<String>> = _elementCards.asStateFlow()
+    private val _newCard = MutableStateFlow<DailyElement?>(null)
+    /** The card just won for completing today's mission, shown in the mission dialog. */
+    val newCard: StateFlow<DailyElement?> = _newCard.asStateFlow()
+    private val _perfectBoards = MutableStateFlow(repository.perfectBoards().size)
+    val perfectBoards: StateFlow<Int> = _perfectBoards.asStateFlow()
+
+    /** Completing a Daily mission gives one element card per board date, never a duplicate while any are left. */
+    private fun awardCard(date: LocalDate) {
+        val symbol = repository.awardElementCard(date) { owned ->
+            ElementOfDay.all.map { it.symbol }.filterNot { it in owned }.randomOrNull()
+        } ?: return
+        _elementCards.value = repository.elementCards()
+        _newCard.value = ElementOfDay.all.firstOrNull { it.symbol == symbol }
+    }
+
+    fun dismissCard() { _newCard.value = null }
+
+    /** Twenty moves, twenty different substances. */
+    fun isPerfect(state: GameState): Boolean =
+        state.discoveryHistory.size >= uk.edbetter.kemdaily.core.game.STARTING_MOVES && state.discoveryHistory.distinct().size == state.discoveryHistory.size
+
+    private val _museum = MutableStateFlow(repository.solvedMysteries())
+    /** Ids of every Science Uncovered mystery the player has solved. */
+    val museum: StateFlow<Set<String>> = _museum.asStateFlow()
+
+    /** A solved mystery joins the Science Museum; the first time, it raises the Science Quotient. Returns whether it was new. */
+    fun mysterySolved(id: String): Boolean {
+        val before = _sq.value
+        val added = repository.addSolvedMystery(id)
+        if (added) {
+            _museum.value = repository.solvedMysteries()
+            val after = sqSnapshot()
+            _sq.value = after
+            if (after.rank.ordinal > before.rank.ordinal) _rankUp.value = after.rank
+        }
+        return added
+    }
+
+    private fun raiseSq(change: () -> Unit) {
+        val before = _sq.value
+        change()
+        val after = sqSnapshot()
+        _sq.value = after
+        if (after.rank.ordinal > before.rank.ordinal) _rankUp.value = after.rank
+    }
+
+    fun connectionAnswered(date: LocalDate): Boolean = repository.connectionAnswered(date)
+    fun connectionCorrect(id: String): Boolean = id in repository.connectionsCorrect()
+
+    /** Answers Connection Friday's question; a right answer adds to the Science Quotient once per connection. */
+    fun answerConnection(date: LocalDate, connection: uk.edbetter.kemdaily.data.Connection, choice: String): Boolean {
+        val correct = choice == connection.answer
+        if (!repository.connectionAnswered(date)) raiseSq { repository.answerConnection(date, connection.id, correct) }
+        return correct
+    }
+
+    /** Records a run with all three solved and no life lost; returns how many such days there have been. */
+    fun recordPerfectInvestigation(date: LocalDate): Int {
+        repository.addPerfectInvestigation(date)
+        return repository.perfectInvestigations().size
+    }
+
+    fun secretSolved(date: LocalDate): Boolean = repository.secretSolved(date)
+
+    /** Showing the answer ends the secret mystery without adding it to the museum. */
+    fun revealSecret(date: LocalDate) = repository.markSecretSolved(date)
+
+    /** Solving the secret Sunday mystery adds it to the Science Museum; it never changes the day's score. */
+    fun solveSecret(date: LocalDate, id: String): Boolean {
+        repository.markSecretSolved(date)
+        return mysterySolved(id)
+    }
+
+    /** The player names a mystery tile's element. A right answer adds to their Science Quotient. */
+    fun answerMystery(symbol: String): Boolean {
+        flushClock()
+        val correct = engine?.answerMystery(symbol) ?: return false
+        if (correct) {
+            val before = _sq.value
+            repository.elementsIdentified += 1
+            val after = sqSnapshot()
+            _sq.value = after
+            if (after.rank.ordinal > before.rank.ordinal) _rankUp.value = after.rank
+        }
+        publish()
+        return correct
+    }
+
+    private fun sqSnapshot(): SqState {
+        val pages = DiscoveryBook.filledKeys(repository.discoveryBook()).size
+        val reactions = repository.reactionsSeen().size
+        val weeks = repository.completedWeeks()
+        val elements = repository.elementsIdentified
+        val mysteries = repository.solvedMysteries().size
+        val connections = repository.connectionsCorrect().size
+        val sq = ScienceQuotient.of(pages, reactions, weeks, elements, mysteries, connections)
+        return SqState(sq, ScienceRank.of(sq), pages, reactions, weeks, elements)
     }
 
     /**
@@ -134,7 +306,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             ?.takeUnless { boardSeed != null && it.seed != boardSeed }
         val seed = saved?.seed ?: boardSeed ?: System.nanoTime()
         activeDailyDate = boardDate
-        engine = GameEngine(seed, mode).also { saved?.let(it::restore) }
+        val plan = if (boardDate != null) DailyPlans.forDate(boardDate) else DailyPlans.forSeed(seed)
+        engine = GameEngine(seed, mode, plan).also { saved?.let(it::restore) }
+        _twistIntro.value = mode == GameMode.DAILY && plan != null && boardDate != null && !repository.twistIntroSeen(boardDate)
+        refreshWeekly()
         // A restored game that had already finished was counted when it finished.
         lastPhase = saved?.phase ?: GamePhase.PLAYING
         _challengeResult.value = null
@@ -296,6 +471,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val result = engine?.submit()
         if (result is SubmitResult.Accepted) {
             KemistriAnalytics.formulaAccepted(result.discovery.substance.formula.length)
+            val id = result.discovery.substance.id
+            val before = _sq.value
+            _newToBook.value = if (repository.addToBook(id)) id else null
+            _book.value = repository.discoveryBook()
+            result.discovery.completedReaction?.let { repository.addReaction(it.id) }
+            val date = activeDailyDate
+            if (result.state.mode == GameMode.DAILY && date != null) {
+                repository.addWeeklyFind(WeeklyGoal.weekStart(date), id)
+                refreshWeekly()
+            }
+            val after = sqSnapshot()
+            _sq.value = after
+            _sqGain.value = (after.sq - before.sq).takeIf { it > 0 }?.let { id to it }
+            if (after.rank.ordinal > before.rank.ordinal) _rankUp.value = after.rank
         }
         when (result) {
             is SubmitResult.PendingReview -> {
@@ -317,6 +506,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setVibration(value: Boolean) { repository.vibrationEnabled = value; _settings.value = settingsSnapshot() }
     fun setReducedMotion(value: Boolean) { repository.reducedMotion = value; _settings.value = settingsSnapshot() }
     fun setLanguage(tag: String) { repository.languageTag = tag; _settings.value = settingsSnapshot() }
+    fun setDailyReminder(value: Boolean) {
+        repository.dailyReminderEnabled = value
+        DailyReminder.refresh(getApplication())
+        _settings.value = settingsSnapshot()
+    }
 
     private fun publish() {
         val value = engine?.state ?: return
@@ -484,13 +678,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun recordFinishedGame() {
         val state = engine?.state ?: return
+        val date = activeDailyDate
+        if (state.mode == GameMode.DAILY && date != null && state.missionAchieved) awardCard(date)
+        if (state.phase == GamePhase.FINISHED && isPerfect(state)) {
+            repository.addPerfectBoard(state.seed)
+            _perfectBoards.value = repository.perfectBoards().size
+        }
         if (state.phase == GamePhase.FINISHED) {
             KemistriAnalytics.gameFinished(state.mode, state.score, state.uniqueDiscoveries.size, state.missionAchieved)
             repository.recordLeaderboard(state)
             _leaderboard.value = repository.leaderboard()
         }
         // Reaching the mission or ending the hunt both count as playing that day's board.
-        val date = activeDailyDate
         if (state.mode == GameMode.DAILY && date != null && state.phase != GamePhase.PLAYING) {
             repository.recordDaily(
                 DailyRecord(
@@ -517,5 +716,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun settingsSnapshot() = SettingsState(
         repository.soundEnabled, repository.vibrationEnabled, repository.reducedMotion, repository.languageTag,
+        dailyReminder = repository.dailyReminderEnabled,
+        lowRam = (getApplication<Application>().getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.isLowRamDevice == true,
     )
+
+    private val _showIntro = MutableStateFlow(!repository.introSeen)
+    /** The intro plays once, on first launch, and again from Settings. */
+    val showIntro: StateFlow<Boolean> = _showIntro.asStateFlow()
+
+    fun finishIntro() { repository.introSeen = true; _showIntro.value = false }
+    fun replayIntro() { _showIntro.value = true }
 }

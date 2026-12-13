@@ -2,6 +2,7 @@ package uk.edbetter.kemdaily.data
 
 import java.time.LocalDate
 import java.time.ZoneOffset
+import uk.edbetter.kemdaily.core.game.DailyPlans
 
 enum class MysteryCategory(val label: String, val prompt: String) {
     SCIENTIST("Scientist", "Who am I?"),
@@ -9,6 +10,18 @@ enum class MysteryCategory(val label: String, val prompt: String) {
     PLACE("Scientific place", "Where am I?"),
     DISCOVERY("Discovery", "What was discovered?"),
     INSTRUMENT("Instrument", "What is this?"),
+    PROCESS("Process", "What process is this?"),
+    PHENOMENON("Phenomenon", "What explains this?"),
+}
+
+/**
+ * From the launch date, each of the day's three mysteries has a role: an easy warm-up, an
+ * investigation of what happened, and a final one that asks the player to think deeper.
+ */
+enum class MysterySlot(val categories: List<MysteryCategory>) {
+    WARM_UP(listOf(MysteryCategory.ELEMENT, MysteryCategory.INSTRUMENT, MysteryCategory.PLACE)),
+    INVESTIGATION(listOf(MysteryCategory.PROCESS, MysteryCategory.DISCOVERY)),
+    THINK_DEEPER(listOf(MysteryCategory.PHENOMENON, MysteryCategory.SCIENTIST)),
 }
 
 data class ScienceMystery(
@@ -2015,11 +2028,51 @@ object ScienceMysteries {
     /** Five remaining lives award the same maximum 150 points as the previous three-life rules. */
     const val LIFE_BONUS = 30
 
-    /** Today's three mysteries. Consecutive days take the next three, so the catalogue cycles without repeats. */
+    /** Every mystery, including the process and phenomenon mysteries used from the launch date. */
+    val expanded: List<ScienceMystery> by lazy { all + MoreMysteries.processes + MoreMysteries.phenomena }
+
+    /**
+     * The categories of a slot taken in turn (element, instrument, place, element…), so one slot
+     * never shows the same kind of mystery two days running.
+     */
+    private val pools: Map<MysterySlot, List<ScienceMystery>> by lazy {
+        MysterySlot.entries.associateWith { slot ->
+            val lists = slot.categories.map { category -> expanded.filter { it.category == category } }
+            List(lists.maxOf { it.size }) { round -> lists.mapNotNull { it.getOrNull(round) } }.flatten()
+        }
+    }
+
+    /** Days with slot roles start with themed boards; earlier days replay exactly as before. */
+    fun usesSlots(date: LocalDate): Boolean = !date.isBefore(DailyPlans.LAUNCH_DATE)
+
+    /**
+     * Today's three mysteries. Before launch, consecutive days take the next three of the classic
+     * catalogue. From launch, each slot cycles through its own pool. Adding mysteries to a pool
+     * changes which one past dates show, so add them with a new launch date if old friend
+     * challenges must replay exactly.
+     */
     fun forDay(date: LocalDate = LocalDate.now(ZoneOffset.UTC)): List<ScienceMystery> {
+        if (!usesSlots(date)) return classicForDay(date)
+        // Connection Friday: three linked mysteries, one per slot.
+        Connections.forDate(date)?.let { return it.mysteries }
+        val day = date.toEpochDay() - DailyPlans.LAUNCH_DATE.toEpochDay()
+        return MysterySlot.entries.map { slot ->
+            val pool = pools.getValue(slot)
+            pool[Math.floorMod(day, pool.size.toLong()).toInt()]
+        }
+    }
+
+    fun classicForDay(date: LocalDate): List<ScienceMystery> {
         val start = Math.floorMod(date.toEpochDay() * PER_DAY, all.size.toLong()).toInt()
         return List(PER_DAY) { all[(start + it) % all.size] }
     }
+
+    /** The role of the mystery at [offset] on [date], or null on days before slot roles. */
+    fun slotFor(date: LocalDate, offset: Int): MysterySlot? =
+        if (usesSlots(date)) MysterySlot.entries.getOrNull(offset) else null
+
+    /** Days before any slot repeats a mystery. */
+    val daysOfContent: Int get() = pools.values.minOf { it.size }
 
     fun today(date: LocalDate = LocalDate.now(ZoneOffset.UTC)): ScienceMystery = forDay(date).first()
 }

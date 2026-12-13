@@ -62,7 +62,7 @@ class ChallengeCodeTest {
         assertNull(ChallengeCode.parse("EM261110-245")) // count missing
         assertNull(ChallengeCode.parse("EM261131-100-2")) // 31 November
         assertNull(ChallengeCode.parse("EM260229-100-2")) // 2026 is not a leap year
-        assertNull(ChallengeCode.parse("EM261110-2601-8")) // above the 20-move maximum
+        assertNull(ChallengeCode.parse("EM261110-3006-8")) // above the 20-move maximum with every twist bonus
         assertNull(ChallengeCode.parse("EM261110-200-21")) // more molecules than moves
         assertNull(ChallengeCode.parse("ES261110-526-3")) // above three perfect mysteries
         assertNull(ChallengeCode.parse("ES261110-300-4")) // only three mysteries a day

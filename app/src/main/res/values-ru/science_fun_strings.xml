@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Science Uncovered: combo chip and the lab assistant's jokes. -->
+<resources>
+    <string name="fun_combo">Комбо ×%1$d 🔥</string>
+    <string name="fun_correct_1">Отлично! Эта буква пряталась на виду 🔍</string>
+    <string name="fun_correct_2">Связь есть! ⚗️</string>
+    <string name="fun_correct_3">Сегодня твой мозг работает на полную 🔥</string>
+    <string name="fun_correct_4">Лабораторный халат: заслужен 🥼</string>
+    <string name="fun_correct_5">Почти эврика! Продолжай 💡</string>
+    <string name="fun_wrong_1">Ой, эта буква только что испарилась 💨</string>
+    <string name="fun_wrong_2">Лабораторная мышь качает головой 🐭</string>
+    <string name="fun_wrong_3">Не совсем. Наука — это в основном новые попытки! 🧪</string>
+    <string name="fun_wrong_4">Эта попытка выдохлась 🫧</string>
+    <string name="fun_wrong_5">Даже великие учёные иногда взрывают колбу 💥</string>
+    <string name="fun_wrong_6">Микроскоп там ничего не увидел 🔬</string>
+    <string name="fun_last_life">Последнее сердце! Спокойно, учёный 😬</string>
+    <string name="fun_solved_1">Загадка разгадана! 🎉</string>
+    <string name="fun_solved_2">Дело закрыто, детектив от науки 🕵️</string>
+    <string name="fun_solved_3">Бум! Знание получено 💥</string>
+    <string name="fun_solved_4">Твои нейроны заслужили перекус 🍪</string>
+    <string name="fun_solved_5">Как по учебнику! 📚</string>
+    <string name="fun_perfect">Безупречно! Ни одной ошибки 🌟</string>
+    <string name="fun_clue_1">Подсказка! Сюжет закручивается 🧐</string>
+    <string name="fun_clue_2">Свежая подсказка прямо из лаборатории 📜</string>
+    <string name="fun_skip_1">Пропущено! Загадка ускользнула… пока что 🏃</string>
+    <string name="fun_skip_2">Тактическое отступление 🏳️</string>
+    <string name="fun_run_over_1">Забег завершён! Твоя лаборатория гордится тобой 🧑‍🔬</string>
+    <string name="fun_run_over_2">Эксперимент окончен. Результат: впечатляет! 📈</string>
+    <!-- Molecule Board -->
+    <string name="fun_board_new_1">Свежая молекула прямо с доски! 🧪</string>
+    <string name="fun_board_new_2">Атомы сказали «да»! 💍</string>
+    <string name="fun_board_new_3">Твоя таблица Менделеева гордится тобой 📋</string>
+    <string name="fun_board_new_4">Уровень химии: растёт 📈</string>
+    <string name="fun_board_new_5">Эта связь крепка как скала 🪨</string>
+    <string name="fun_board_repeat_1">Дежавю! Эту ты уже собирал(а) 🔁</string>
+    <string name="fun_board_repeat_2">Старая любимица, всё так же хороша 🍪</string>
+    <string name="fun_board_repeat_3">Та же молекула, новые воспоминания 📸</string>
+    <string name="fun_board_miss_1">Эти атомы друг с другом не разговаривают 🙅</string>
+    <string name="fun_board_miss_2">Эти атомы не понравились друг другу 💔</string>
+    <string name="fun_board_miss_3">Природа это (пока) не одобрила 📝</string>
+    <string name="fun_board_miss_4">Креативно! Но в лаборатории о таком не слышали 🤔</string>
+    <string name="fun_board_mission_1">Миссия выполнена! В лаборатории вечеринка 🎉</string>
+    <string name="fun_board_mission_2">Десять новых веществ! Зовите журналистов 📰</string>
+    <string name="fun_board_end_great_1">Вот это доска! Атомы будут обсуждать её днями 🏆</string>
+    <string name="fun_board_end_great_2">Легендарная охота! Поклонись публике 🙇</string>
+    <string name="fun_board_end_1">Хорошая охота! Атомы ждут тебя завтра ⚛️</string>
+    <string name="fun_board_end_2">Каждый химик с чего-то начинал. Завтрашняя доска — твоя 💪</string>
+</resources>

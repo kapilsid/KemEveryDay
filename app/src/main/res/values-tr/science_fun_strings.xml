@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Science Uncovered: combo chip and the lab assistant's jokes. -->
+<resources>
+    <string name="fun_combo">Kombo ×%1$d 🔥</string>
+    <string name="fun_correct_1">Güzel! O harf gözünün önünde saklanıyormuş 🔍</string>
+    <string name="fun_correct_2">Bağ kuruldu! ⚗️</string>
+    <string name="fun_correct_3">Beynin bugün çok hızlı çalışıyor 🔥</string>
+    <string name="fun_correct_4">Laboratuvar önlüğü: tam hak edildi 🥼</string>
+    <string name="fun_correct_5">Neredeyse evreka! Devam et 💡</string>
+    <string name="fun_wrong_1">Hay aksi, o harf az önce buharlaştı 💨</string>
+    <string name="fun_wrong_2">Laboratuvar faresi başını sallıyor 🐭</string>
+    <string name="fun_wrong_3">Tam değil. Bilim çoğunlukla yeniden denemektir! 🧪</string>
+    <string name="fun_wrong_4">O iş fos çıktı 🫧</string>
+    <string name="fun_wrong_5">Büyük bilim insanları bile bazen bir beher patlatır 💥</string>
+    <string name="fun_wrong_6">Mikroskop orada hiçbir şey görmedi 🔬</string>
+    <string name="fun_last_life">Son kalp! Elini sağlam tut, bilim insanı 😬</string>
+    <string name="fun_solved_1">Gizem çözüldü! 🎉</string>
+    <string name="fun_solved_2">Dava kapandı, Bilim Dedektifi 🕵️</string>
+    <string name="fun_solved_3">Bum! Bilgi kazanıldı 💥</string>
+    <string name="fun_solved_4">Nöronların bir atıştırmalığı hak etti 🍪</string>
+    <string name="fun_solved_5">Ders kitabı gibi çözüm! 📚</string>
+    <string name="fun_perfect">Kusursuz! Tek bir yanlış harf bile yok 🌟</string>
+    <string name="fun_clue_1">Bir ipucu! İşler ilginçleşiyor 🧐</string>
+    <string name="fun_clue_2">Taze ipucu, doğrudan laboratuvardan 📜</string>
+    <string name="fun_skip_1">Geçildi! Gizem kaçtı… şimdilik 🏃</string>
+    <string name="fun_skip_2">Taktik geri çekilme 🏳️</string>
+    <string name="fun_run_over_1">Tur bitti! Laboratuvarın seninle gurur duyuyor 🧑‍🔬</string>
+    <string name="fun_run_over_2">Deney bitti. Sonuç: etkileyici! 📈</string>
+    <!-- Molecule Board -->
+    <string name="fun_board_new_1">Tahtadan taze molekül! 🧪</string>
+    <string name="fun_board_new_2">Atomlar evet dedi! 💍</string>
+    <string name="fun_board_new_3">Periyodik tablon seninle gurur duyuyor 📋</string>
+    <string name="fun_board_new_4">Kimya seviyesi: yükseliyor 📈</string>
+    <string name="fun_board_new_5">Bu bağ kaya gibi sağlam 🪨</string>
+    <string name="fun_board_repeat_1">Déjà vu! Bunu daha önce yapmıştın 🔁</string>
+    <string name="fun_board_repeat_2">Eski favori, hâlâ lezzetli 🍪</string>
+    <string name="fun_board_repeat_3">Aynı molekül, yeni anılar 📸</string>
+    <string name="fun_board_miss_1">Bu atomlar birbiriyle konuşmuyor 🙅</string>
+    <string name="fun_board_miss_2">Bu atomlar birbirini reddetti 💔</string>
+    <string name="fun_board_miss_3">Doğa bunu (henüz) onaylamadı 📝</string>
+    <string name="fun_board_miss_4">Yaratıcı! Ama laboratuvarda kaydı yok 🤔</string>
+    <string name="fun_board_mission_1">Görev tamam! Laboratuvarda parti var 🎉</string>
+    <string name="fun_board_mission_2">On yeni madde! Gazetecileri çağırın 📰</string>
+    <string name="fun_board_end_great_1">Ne tahta ama! Atomlar günlerce bundan bahsedecek 🏆</string>
+    <string name="fun_board_end_great_2">Efsanevi av! Selamla seyircini 🙇</string>
+    <string name="fun_board_end_1">İyi avdı! Atomlar yarın seni bekliyor ⚛️</string>
+    <string name="fun_board_end_2">Her kimyacı bir yerden başlar. Yarının tahtası senin 💪</string>
+</resources>

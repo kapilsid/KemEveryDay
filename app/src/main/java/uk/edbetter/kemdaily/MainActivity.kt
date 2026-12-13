@@ -7,6 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import uk.edbetter.kemdaily.ads.AdMobInterstitial
 import uk.edbetter.kemdaily.ui.KemistriApp
 import uk.edbetter.kemdaily.ui.MainViewModel
@@ -28,7 +31,16 @@ class MainActivity : ComponentActivity() {
         KemistriAnalytics.init(applicationContext)
         enableEdgeToEdge()
         setContent { KemistriTheme { KemistriApp(viewModel) } }
-        AdMobInterstitial.initialize(this)
+        // Ads (and their consent form) start once the first-launch intro is over, so the form never covers
+        // it, and a few seconds after the first screen, so they never slow the start. An ad is only needed
+        // after a finished Daily board.
+        lifecycleScope.launch {
+            viewModel.showIntro.first { showing -> !showing }
+            kotlinx.coroutines.delay(3_000)
+            AdMobInterstitial.initialize(this@MainActivity)
+        }
+        // Re-arm the optional reminder whenever the app opens; harmless if already scheduled.
+        DailyReminder.refresh(applicationContext)
         // A recreated activity (rotation, language change) has already handled its link.
         if (savedInstanceState == null) handleChallengeLink(intent)
     }

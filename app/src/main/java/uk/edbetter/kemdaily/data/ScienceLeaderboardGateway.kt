@@ -1,5 +1,11 @@
 package uk.edbetter.kemdaily.data
 
+import uk.edbetter.kemdaily.core.game.FEATURED_BONUS
+import uk.edbetter.kemdaily.core.game.CHAIN_MAX_PAIRS
+import uk.edbetter.kemdaily.core.game.CHAIN_PAIR_BONUS
+import uk.edbetter.kemdaily.core.game.COMBUSTION_BONUS
+import uk.edbetter.kemdaily.core.game.MAX_GOLDEN_TILES
+import uk.edbetter.kemdaily.core.game.REACTION_BONUS
 import java.time.LocalDate
 
 /**
@@ -15,10 +21,18 @@ object ChampionLimits {
     const val MAX_REPEAT_FIND = 30
     const val MAX_MYSTERY = 175
     const val MAX_MYSTERIES = 3
+    /**
+     * Most a themed board can add on top of its discoveries: golden tiles each double one first
+     * find, plus the detective and reaction-pair bonuses, a chain reaction's H₂ and one fuel burned.
+     * 2 × 130 + 25 + 50 + 6 × 5 + 40 = 405.
+     */
+    const val MAX_TWIST_BONUS = MAX_GOLDEN_TILES * MAX_FIRST_FIND + FEATURED_BONUS + REACTION_BONUS +
+        CHAIN_MAX_PAIRS * CHAIN_PAIR_BONUS + COMBUSTION_BONUS
 
     /** Repeats only score once something has been found, so an empty board scores nothing. */
     fun maxMoleculeScore(uniqueDiscoveries: Int): Int =
-        if (uniqueDiscoveries == 0) 0 else uniqueDiscoveries * MAX_FIRST_FIND + (BOARD_MOVES - uniqueDiscoveries) * MAX_REPEAT_FIND
+        if (uniqueDiscoveries == 0) 0
+        else uniqueDiscoveries * MAX_FIRST_FIND + (BOARD_MOVES - uniqueDiscoveries) * MAX_REPEAT_FIND + MAX_TWIST_BONUS
 
     fun isPlausible(submission: ScienceScoreSubmission): Boolean = with(submission) {
         uniqueDiscoveries in 0..BOARD_MOVES &&

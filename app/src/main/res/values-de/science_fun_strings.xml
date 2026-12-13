@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Science Uncovered: combo chip and the lab assistant's jokes. -->
+<resources>
+    <string name="fun_combo">Combo ×%1$d 🔥</string>
+    <string name="fun_correct_1">Stark! Der Buchstabe hat sich gut versteckt 🔍</string>
+    <string name="fun_correct_2">Verbunden! ⚗️</string>
+    <string name="fun_correct_3">Dein Gehirn läuft heute heiß 🔥</string>
+    <string name="fun_correct_4">Laborkittel: voll verdient 🥼</string>
+    <string name="fun_correct_5">Fast schon Heureka! Weiter so 💡</string>
+    <string name="fun_wrong_1">Ups, der Buchstabe ist gerade verdampft 💨</string>
+    <string name="fun_wrong_2">Die Labormaus schüttelt den Kopf 🐭</string>
+    <string name="fun_wrong_3">Knapp daneben. Wissenschaft heißt vor allem: nochmal versuchen! 🧪</string>
+    <string name="fun_wrong_4">Der ist verpufft 🫧</string>
+    <string name="fun_wrong_5">Auch große Forscher sprengen mal ein Becherglas 💥</string>
+    <string name="fun_wrong_6">Das Mikroskop hat dort nichts gesehen 🔬</string>
+    <string name="fun_last_life">Letztes Herz! Ruhige Hand, Forscherin oder Forscher 😬</string>
+    <string name="fun_solved_1">Rätsel geknackt! 🎉</string>
+    <string name="fun_solved_2">Fall gelöst, Detektiv der Wissenschaft 🕵️</string>
+    <string name="fun_solved_3">Bumm! Wissen erreicht 💥</string>
+    <string name="fun_solved_4">Deine Neuronen haben sich einen Snack verdient 🍪</string>
+    <string name="fun_solved_5">Wie aus dem Lehrbuch! 📚</string>
+    <string name="fun_perfect">Fehlerfrei! Kein einziger falscher Buchstabe 🌟</string>
+    <string name="fun_clue_1">Ein Hinweis! Es wird spannend 🧐</string>
+    <string name="fun_clue_2">Frischer Hinweis, direkt aus dem Labor 📜</string>
+    <string name="fun_skip_1">Übersprungen! Das Rätsel entkommt … vorerst 🏃</string>
+    <string name="fun_skip_2">Taktischer Rückzug 🏳️</string>
+    <string name="fun_run_over_1">Runde geschafft! Dein Labor ist stolz auf dich 🧑‍🔬</string>
+    <string name="fun_run_over_2">Experiment beendet. Ergebnis: beeindruckend! 📈</string>
+    <!-- Molecule Board -->
+    <string name="fun_board_new_1">Frisches Molekül, direkt vom Brett! 🧪</string>
+    <string name="fun_board_new_2">Die Atome haben Ja gesagt! 💍</string>
+    <string name="fun_board_new_3">Dein Periodensystem ist stolz auf dich 📋</string>
+    <string name="fun_board_new_4">Chemie-Level: steigend 📈</string>
+    <string name="fun_board_new_5">Diese Bindung ist bombenfest 🪨</string>
+    <string name="fun_board_repeat_1">Déjà-vu! Das hast du schon einmal gebaut 🔁</string>
+    <string name="fun_board_repeat_2">Alter Liebling, immer noch lecker 🍪</string>
+    <string name="fun_board_repeat_3">Gleiches Molekül, neue Erinnerungen 📸</string>
+    <string name="fun_board_miss_1">Diese Atome reden nicht miteinander 🙅</string>
+    <string name="fun_board_miss_2">Diese Atome haben nach links gewischt 💔</string>
+    <string name="fun_board_miss_3">Die Natur hat das (noch) nicht genehmigt 📝</string>
+    <string name="fun_board_miss_4">Kreativ! Aber das Labor kennt das nicht 🤔</string>
+    <string name="fun_board_mission_1">Mission geschafft! Das Labor feiert eine Party 🎉</string>
+    <string name="fun_board_mission_2">Zehn neue Stoffe! Ruft die Zeitung an 📰</string>
+    <string name="fun_board_end_great_1">Was für ein Brett! Die Atome reden noch tagelang darüber 🏆</string>
+    <string name="fun_board_end_great_2">Legendäre Jagd! Verbeugung bitte 🙇</string>
+    <string name="fun_board_end_1">Gute Jagd! Die Atome warten morgen auf dich ⚛️</string>
+    <string name="fun_board_end_2">Jede Chemikerin, jeder Chemiker fängt mal an. Morgen gehört das Brett dir 💪</string>
+</resources>

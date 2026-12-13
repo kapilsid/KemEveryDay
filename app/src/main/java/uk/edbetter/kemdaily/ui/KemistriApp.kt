@@ -1,12 +1,18 @@
 package uk.edbetter.kemdaily.ui
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -39,6 +45,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -141,6 +150,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import uk.edbetter.kemdaily.BuildConfig
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.SizeTransform
 import uk.edbetter.kemdaily.R
 import uk.edbetter.kemdaily.AppLanguage
 import uk.edbetter.kemdaily.ads.AdMobInterstitial
@@ -160,12 +173,17 @@ import uk.edbetter.kemdaily.core.game.GamePhase
 import uk.edbetter.kemdaily.core.game.GameState
 import uk.edbetter.kemdaily.core.game.GameEngine
 import uk.edbetter.kemdaily.core.game.MISSION_TARGET
+import uk.edbetter.kemdaily.core.game.AtomTile
+import uk.edbetter.kemdaily.core.game.TileSpecial
+import uk.edbetter.kemdaily.core.game.Riddles
 import uk.edbetter.kemdaily.data.DailyElement
 import uk.edbetter.kemdaily.data.ElementOfDay
 import uk.edbetter.kemdaily.data.ElementFactsTable
 import uk.edbetter.kemdaily.data.EverydayFacts
 import uk.edbetter.kemdaily.data.MysteryCategory
 import uk.edbetter.kemdaily.data.ScienceMysteries
+import uk.edbetter.kemdaily.data.MysterySlot
+import uk.edbetter.kemdaily.core.game.ScienceQuotient
 import uk.edbetter.kemdaily.data.ScienceLeaderboardEntry
 import uk.edbetter.kemdaily.data.ScienceRunSnapshot
 import uk.edbetter.kemdaily.data.TablePosition
@@ -195,6 +213,7 @@ private object Routes {
     const val Fact = "fact"
     const val Element = "element"
     const val Leaderboard = "leaderboard"
+    const val Book = "book"
     const val Review = "review"
     const val Settings = "settings"
 }
@@ -229,6 +248,7 @@ fun KemistriApp(viewModel: MainViewModel = viewModel()) {
         composable(Routes.Fact) { FactScreen(nav) }
         composable(Routes.Element) { ElementOfDayScreen(nav, viewModel) }
         composable(Routes.Leaderboard) { LeaderboardScreen(nav, viewModel) }
+        composable(Routes.Book) { DiscoveryBookScreen(nav, viewModel) }
         composable(Routes.Review) { ReviewScreen(nav, viewModel) }
         composable(Routes.Settings) { SettingsScreen(nav, viewModel) }
     }
@@ -242,6 +262,28 @@ fun KemistriApp(viewModel: MainViewModel = viewModel()) {
         }
         nav.navigate(route) { popUpTo(Routes.Home) }
     }
+    // First launch (and Settings → Watch the intro again): Mendeleev recruits today's detective.
+    val showIntro by viewModel.showIntro.collectAsStateWithLifecycle()
+    val introSettings by viewModel.settings.collectAsStateWithLifecycle()
+    if (showIntro) {
+        val english = introSettings.languageTag == "en" ||
+            (introSettings.languageTag == "system" && java.util.Locale.getDefault().language == "en")
+        IntroComic(
+            soundOn = introSettings.sound,
+            englishVoice = english,
+            reducedMotion = introSettings.calmMotion,
+            onChoose = { card ->
+                viewModel.finishIntro()
+                val route = when (card) {
+                    IntroCard.BOARD -> Routes.Daily
+                    IntroCard.SCIENCE -> Routes.Science
+                    IntroCard.ELEMENT -> Routes.Element
+                }
+                nav.navigate(route) { popUpTo(Routes.Home) }
+            },
+            onDone = viewModel::finishIntro,
+        )
+    }
 }
 
 @Composable
@@ -252,6 +294,10 @@ private fun HomeScreen(nav: NavHostController, viewModel: MainViewModel) {
     val streakDates = history.keys + scienceRuns.map { it.date } + elementGuesses.values.filter { it.correct }.map { it.date }
     val streak = DailyHistory.streaks(streakDates, viewModel.todayUtc()).current
     val cloud by viewModel.scienceCloud.collectAsStateWithLifecycle()
+    val weekly by viewModel.weekly.collectAsStateWithLifecycle()
+    val book by viewModel.book.collectAsStateWithLifecycle()
+    val sq by viewModel.sq.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshWeekly() }
     Scaffold(containerColor = Color(0xFFE8FAFF)) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -294,6 +340,8 @@ private fun HomeScreen(nav: NavHostController, viewModel: MainViewModel) {
                     }
                 }
             }
+            item { MendeleevQuip(viewModel.todayPlan()) }
+            item { ScienceQuotientCard(sq) }
             item {
                 val dailySubtitle = if (streak > 0) {
                     pluralStringResource(R.plurals.home_daily_subtitle_streak, streak, streak)
@@ -303,6 +351,10 @@ private fun HomeScreen(nav: NavHostController, viewModel: MainViewModel) {
                 FeatureCard(stringResource(R.string.home_daily_title), dailySubtitle, Icons.Default.CalendarMonth, Green) {
                     nav.navigate(Routes.Daily)
                 }
+            }
+            item {
+                val filled = remember(book) { uk.edbetter.kemdaily.core.game.DiscoveryBook.filledKeys(book).size }
+                HomeTodayCard(viewModel.todayPlan(), weekly, filled, onPlay = { nav.navigate(Routes.Daily) }, onBook = { nav.navigate(Routes.Book) })
             }
             item {
                 FeatureCard(stringResource(R.string.home_science_title), stringResource(R.string.home_science_subtitle), Icons.Default.AutoAwesome, Sky) {
@@ -388,10 +440,50 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
     var showRules by remember { mutableStateOf(false) }
     var showDiscoveries by remember { mutableStateOf(false) }
     var revealDiscovery by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(state?.lastDiscovery, settings.reducedMotion) {
+    val weekly by viewModel.weekly.collectAsStateWithLifecycle()
+    val twistIntro by viewModel.twistIntro.collectAsStateWithLifecycle()
+    val newToBook by viewModel.newToBook.collectAsStateWithLifecycle()
+    var showToday by remember { mutableStateOf(false) }
+    // The mystery tile being quizzed; kept after answering so the player sees whether they were right.
+    var quizTile by remember { mutableStateOf<uk.edbetter.kemdaily.core.game.AtomTile?>(null) }
+    androidx.compose.runtime.LaunchedEffect(state?.pendingMystery) {
+        state?.pendingMystery?.let { quizTile = state?.board?.get(it.index) }
+    }
+    val view = androidx.compose.ui.platform.LocalView.current
+    val rankUp by viewModel.rankUp.collectAsStateWithLifecycle()
+    val sqGain by viewModel.sqGain.collectAsStateWithLifecycle()
+    // Game feel (ScienceFx.kt): a shake for misses, confetti for big moments, the lab assistant's jokes.
+    var missTick by remember { mutableStateOf(0) }
+    var confettiTick by remember { mutableStateOf(0) }
+    var boardQuip by remember { mutableStateOf<Int?>(null) }
+    var boardQuipKey by remember { mutableStateOf(0) }
+    var discoveryQuip by remember { mutableStateOf<Int?>(null) }
+    fun sayOnBoard(quip: Quip) { boardQuip = quip.pick(boardQuip); boardQuipKey++ }
+    // A buzz for misses, and a chime when stuck players get their free hint.
+    androidx.compose.runtime.LaunchedEffect(state?.message) {
+        val message = state?.message ?: return@LaunchedEffect
+        if (message.contains("not yet")) { missTick++; sayOnBoard(Quip.BOARD_MISS) }
+        if (message.contains("not yet") || message.startsWith(GameEngine.COACH_PREFIX)) Feedback.play(view, Moment.MISS, settings.sound, settings.vibration)
+        if (message == GameEngine.MSG_FREE_HINT) Feedback.play(view, Moment.REPEAT, settings.sound, settings.vibration)
+    }
+    androidx.compose.runtime.LaunchedEffect(state?.lastDiscovery, settings.calmMotion) {
         revealDiscovery = false
         state?.lastDiscovery?.let { discovery ->
-            if (!settings.reducedMotion) delay(460)
+            val moment = when {
+                discovery.completedReaction != null -> Moment.REACTION
+                discovery.score.golden -> Moment.GOLDEN
+                discovery.isFirst -> Moment.FOUND
+                else -> Moment.REPEAT
+            }
+            // Each step of a combo chimes a little higher.
+            val pitch = 1.0 + .06 * ((state?.consecutiveUnique ?: 1) - 1).coerceIn(0, 8)
+            Feedback.play(view, moment, settings.sound, settings.vibration, pitch)
+            // Confetti for the special moves and every few new finds in a row.
+            val streak = state?.consecutiveUnique ?: 0
+            if (discovery.score.golden || discovery.completedReaction != null || (discovery.isFirst && streak in setOf(3, 5, 8, 12))) confettiTick++
+            if (discovery.isFirst) discoveryQuip = Quip.BOARD_NEW.pick(discoveryQuip) else sayOnBoard(Quip.BOARD_REPEAT)
+            // Let the burst, praise and falling atoms play before the card covers the board.
+            if (!settings.calmMotion) delay(1050)
             if (discovery.isFirst) {
                 revealDiscovery = true
             } else {
@@ -458,25 +550,51 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
                     )
                     Spacer(Modifier.height(6.dp))
                 }
-                StatsRow(game, onFoundClick = { showDiscoveries = true })
+                if (game.plan != null) {
+                    TodayStrip(game, weekly.takeIf { daily && !challenge }, onClick = { showToday = true })
+                    Spacer(Modifier.height(6.dp))
+                }
+                StatsRow(game, onFoundClick = { showDiscoveries = true }, reducedMotion = settings.calmMotion)
                 Spacer(Modifier.height(5.dp))
-                Text(stringResource(R.string.hunt_mission_goal), fontSize = 11.sp, color = Navy.copy(alpha = .65f))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (game.missionTarget == MISSION_TARGET) stringResource(R.string.hunt_mission_goal)
+                        else stringResource(R.string.hunt_mission_goal_n, game.missionTarget),
+                        fontSize = 11.sp, color = Navy.copy(alpha = .65f),
+                    )
+                    // New discoveries in a row build a combo (the streak bonus), shown so it feels earned.
+                    if (game.consecutiveUnique >= 2) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "🔥 " + stringResource(R.string.combo, game.consecutiveUnique),
+                            Modifier.clip(CircleShape).background(CatalystOrange).padding(horizontal = 8.dp, vertical = 1.dp),
+                            color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black,
+                        )
+                    }
+                }
                 LinearProgressIndicator(
-                    progress = { (game.uniqueDiscoveries.size / MISSION_TARGET.toFloat()).coerceIn(0f, 1f) },
+                    progress = { (game.uniqueDiscoveries.size / game.missionTarget.toFloat()).coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
                     color = Green,
                     trackColor = Color(0xFFDDE9EC),
                 )
                 Spacer(Modifier.height(8.dp))
-                AtomBoard(game, viewModel::select, settings.reducedMotion)
+                // The board takes only the space left, so the Discover and Hint buttons are never pushed off screen.
+                AtomBoard(game, viewModel::select, settings.calmMotion, Modifier.weight(1f, fill = false).shake(missTick, settings.calmMotion))
                 Spacer(Modifier.height(7.dp))
-                SelectionTray(game)
-                RecentDiscoveries(game)
-                AnimatedVisibility(game.message != null) {
-                    Text(localizedGameMessage(game.message.orEmpty()), color = if (game.message?.contains("not yet") == true) Coral else Green,
-                        fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp), textAlign = TextAlign.Center)
+                val book by viewModel.book.collectAsStateWithLifecycle()
+                SelectionTray(game, beginner = book.size < 3)
+                RecentDiscoveries(game, onBurn = viewModel::burn)
+                // Fixed height, so the board keeps one size when messages come and go.
+                Box(Modifier.fillMaxWidth().height(44.dp).padding(top = 4.dp), contentAlignment = Alignment.TopCenter) {
+                    androidx.compose.animation.AnimatedVisibility(game.message != null, enter = fadeIn(), exit = fadeOut()) {
+                        val message = game.message.orEmpty()
+                        val coach = coachMessage(message)
+                        Text(coach ?: localizedGameMessage(message), color = if (coach != null) MysteryPurple else if (message.contains("not yet")) Coral else Green,
+                            fontWeight = FontWeight.SemiBold, fontSize = if (coach != null) 11.sp else 12.sp, lineHeight = 13.sp, maxLines = 3, textAlign = TextAlign.Center)
+                    }
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.weight(.01f))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     OutlinedButton(viewModel::hint, Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
                         Icon(Icons.Default.Lightbulb, null); Spacer(Modifier.width(5.dp)); Text("${stringResource(R.string.hunt_hint)} (${game.hintsLeft})")
@@ -495,9 +613,39 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
                     }
                 }
             }
-            if (game.phase == GamePhase.MISSION_COMPLETE) MissionDialog(game, viewModel, nav)
-            else if (game.phase == GamePhase.FINISHED) ResultDialog(game, viewModel, nav)
-            else if (game.lastDiscovery?.isFirst == true && revealDiscovery) DiscoveryDialog(game, viewModel)
+            // Drawn over the screen without catching taps: confetti and the floating joke bubble.
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                Confetti(confettiTick, settings.calmMotion, Modifier.matchParentSize())
+                FloatingQuip(boardQuip?.let { stringResource(it) }, boardQuipKey, settings.calmMotion)
+            }
+            if (game.phase == GamePhase.MISSION_COMPLETE) MissionDialog(game, viewModel, nav, settings.calmMotion)
+            else if (game.phase == GamePhase.FINISHED) ResultDialog(game, viewModel, nav, settings.calmMotion)
+            else if (game.lastDiscovery?.isFirst == true && revealDiscovery) {
+                DiscoveryDialog(game, viewModel, newToBook, sqGain, settings.calmMotion, discoveryQuip?.let { stringResource(it) })
+            }
+            else if (rankUp != null && game.lastDiscovery == null) {
+                val sq by viewModel.sq.collectAsStateWithLifecycle()
+                androidx.compose.runtime.LaunchedEffect(rankUp) { Feedback.play(view, Moment.RANK_UP, settings.sound, settings.vibration) }
+                RankUpDialog(rankUp!!, sq.sq, settings.calmMotion, viewModel::dismissRankUp)
+            }
+            else if (game.lastBurn != null) {
+                val burn = game.lastBurn!!
+                androidx.compose.runtime.LaunchedEffect(burn) { Feedback.play(view, Moment.REACTION, settings.sound, settings.vibration) }
+                BurnDialog(burn, viewModel::dismissBurn)
+            }
+            else if (quizTile != null) {
+                MysteryQuizDialog(quizTile!!, onAnswer = { symbol ->
+                    val right = viewModel.answerMystery(symbol)
+                    Feedback.play(view, if (right) Moment.FOUND else Moment.MISS, settings.sound, settings.vibration)
+                    right
+                }, onDone = { quizTile = null })
+            }
+            else if (twistIntro || showToday) game.plan?.let { plan ->
+                TwistIntroDialog(plan, weekly.takeIf { daily && !challenge }) {
+                    showToday = false
+                    if (twistIntro) viewModel.dismissTwistIntro()
+                }
+            }
             if (showRules) RulesDialog(onDismiss = { showRules = false })
             if (showDiscoveries) {
                 SessionDiscoveriesDialog(
@@ -510,20 +658,21 @@ private fun HuntScreen(nav: NavHostController, viewModel: MainViewModel, daily: 
 }
 
 @Composable
-private fun StatsRow(game: GameState, onFoundClick: () -> Unit) {
+private fun StatsRow(game: GameState, onFoundClick: () -> Unit, reducedMotion: Boolean = false) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        StatPill(stringResource(R.string.hunt_stat_moves), game.movesRemaining.toString(), Modifier.weight(1f))
-        StatPill(stringResource(R.string.hunt_stat_score), game.score.toString(), Modifier.weight(1f))
-        StatPill(stringResource(R.string.hunt_stat_found), "${game.uniqueDiscoveries.size}/$MISSION_TARGET", Modifier.weight(1f).clickable(onClick = onFoundClick))
+        StatPill(stringResource(R.string.hunt_stat_moves), game.movesRemaining.toString(), Modifier.weight(1f), reducedMotion)
+        // The score rolls up to its new value and bounces.
+        StatPill(stringResource(R.string.hunt_stat_score), rollingNumber(game.score, reducedMotion).toString(), Modifier.weight(1f), reducedMotion, bumpKey = game.score)
+        StatPill(stringResource(R.string.hunt_stat_found), "${game.uniqueDiscoveries.size}/${game.missionTarget}", Modifier.weight(1f).clickable(onClick = onFoundClick), reducedMotion)
     }
 }
 
 @Composable
-private fun StatPill(label: String, value: String, modifier: Modifier) {
+private fun StatPill(label: String, value: String, modifier: Modifier, reducedMotion: Boolean = false, bumpKey: Any = value) {
     Card(modifier, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(13.dp)) {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, fontSize = 11.sp, color = Navy.copy(alpha = .65f))
-            Text(value, fontSize = 19.sp, fontWeight = FontWeight.Black)
+            Text(value, Modifier.bumpOn(bumpKey, reducedMotion), fontSize = 19.sp, fontWeight = FontWeight.Black)
         }
     }
 }
@@ -536,11 +685,16 @@ private val atomColors = mapOf(
 )
 
 @Composable
-private fun AtomBoard(game: GameState, onSelect: (Cell) -> Unit, reducedMotion: Boolean) {
+private fun AtomBoard(game: GameState, onSelect: (Cell) -> Unit, reducedMotion: Boolean, modifier: Modifier = Modifier) {
+    val effects = rememberBoardEffects(game, reducedMotion)
     Column(
         // Keep the whole hunt on screen when the window is short (tablets in landscape).
-        Modifier.widthIn(max = (LocalConfiguration.current.screenHeightDp - 480).coerceAtLeast(240).dp)
-            .fillMaxWidth().aspectRatio(1f).background(Color.White, RoundedCornerShape(20.dp)).padding(7.dp)
+        modifier.widthIn(max = (LocalConfiguration.current.screenHeightDp - 480).coerceAtLeast(240).dp)
+            .fillMaxWidth().aspectRatio(1f, matchHeightConstraintsFirst = true)
+            .graphicsLayer { translationX = effects.shake }
+            .background(Color.White, RoundedCornerShape(20.dp)).padding(7.dp)
+            // Bond lines, bursts and floating points are drawn over the tiles.
+            .drawWithContent { drawContent(); drawBoardEffects(game, effects, 5.dp.toPx()) }
             .pointerInput(game.board) {
                 var lastDragCell: Cell? = null
                 fun cellAt(x: Float, y: Float): Cell? {
@@ -578,15 +732,40 @@ private fun AtomBoard(game: GameState, onSelect: (Cell) -> Unit, reducedMotion: 
                     val number = game.selection.indexOf(cell).takeIf { it >= 0 }?.plus(1)
                     val selected = number != null
                     val hinted = cell in game.hintedCells
+                    val unlockFormula = tile.unlockBy?.let(SubstanceCatalog::byId)?.formula?.withSubscripts().orEmpty()
                     val tileDescription = buildString {
-                        append(stringResource(R.string.hunt_tile_description, ElementCatalog.names[tile.symbol] ?: tile.symbol, row + 1, column + 1))
+                        if (tile.isHiddenMystery) {
+                            append(stringResource(R.string.tile_mystery_description, stringResource(if (tile.symbol in METALS) R.string.tile_metal else R.string.tile_nonmetal), row + 1, column + 1))
+                        } else {
+                            append(stringResource(R.string.hunt_tile_description, ElementCatalog.names[tile.symbol] ?: tile.symbol, row + 1, column + 1))
+                        }
+                        when (tile.special) {
+                            TileSpecial.GOLDEN -> append(stringResource(R.string.tile_golden_description))
+                            TileSpecial.CATALYST -> append(stringResource(R.string.tile_catalyst_description))
+                            TileSpecial.LOCKED -> append(stringResource(R.string.tile_locked_description, unlockFormula))
+                            else -> Unit
+                        }
                         if (number != null) append(stringResource(R.string.hunt_tile_selected, number))
                         if (hinted) append(stringResource(R.string.hunt_tile_hinted))
                     }
+                    // A selected tile springs up, like it is jumping off the board.
+                    val lift by androidx.compose.animation.core.animateFloatAsState(
+                        if (selected && !reducedMotion) 1.12f else 1f,
+                        androidx.compose.animation.core.spring(dampingRatio = .32f, stiffness = 500f),
+                        label = "tile lift",
+                    )
                     Box(
                         Modifier.weight(1f).fillMaxSize()
-                            .clip(RoundedCornerShape(12.dp))
-                            .then(if (hinted) Modifier.border(3.dp, Gold, RoundedCornerShape(12.dp)) else Modifier)
+                            .graphicsLayer { scaleX = lift; scaleY = lift }
+                            .then(
+                                when {
+                                    hinted -> Modifier.border(3.dp, Gold, RoundedCornerShape(12.dp))
+                                    tile.special == TileSpecial.GOLDEN -> Modifier.border(3.dp, Color(0xFFE2A400), RoundedCornerShape(12.dp))
+                                    tile.special == TileSpecial.CATALYST -> Modifier.border(2.dp, CatalystOrange, RoundedCornerShape(12.dp))
+                                    tile.special == TileSpecial.CHAIN -> Modifier.border(3.dp, Color(0xFF2E9BEA), RoundedCornerShape(12.dp))
+                                    else -> Modifier
+                                },
+                            )
                             .clickable { onSelect(cell) }
                             .semantics {
                                 contentDescription = tileDescription
@@ -594,25 +773,30 @@ private fun AtomBoard(game: GameState, onSelect: (Cell) -> Unit, reducedMotion: 
                         contentAlignment = Alignment.Center,
                     ) {
                         if (reducedMotion) {
-                            AtomTileFace(tile.symbol, selected)
+                            AtomTileFace(tile, selected)
                         } else {
                             AnimatedContent(
                                 targetState = tile,
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center,
                                 transitionSpec = {
-                                    (slideInVertically(
-                                        animationSpec = tween(durationMillis = 380, delayMillis = row * 28),
-                                        initialOffsetY = { -it },
-                                    ) + fadeIn(tween(220, delayMillis = row * 28))) togetherWith
-                                        (slideOutVertically(
-                                            animationSpec = tween(170),
-                                            targetOffsetY = { it },
-                                        ) + fadeOut(tween(140)))
+                                    // Atoms used in a discovery burst outwards; atoms that only moved slide on down.
+                                    val used = game.board.none { it.id == initialState.id }
+                                    val exit = if (used) {
+                                        scaleOut(tween(280), targetScale = 1.9f) + fadeOut(tween(260))
+                                    } else {
+                                        slideOutVertically(tween(170), targetOffsetY = { it }) + fadeOut(tween(140))
+                                    }
+                                    // New atoms fall in from above and bounce as they land.
+                                    val enter = slideInVertically(
+                                        androidx.compose.animation.core.spring(dampingRatio = .45f, stiffness = 260f),
+                                        initialOffsetY = { -it * (2 + row) / 2 },
+                                    ) + fadeIn(tween(160, delayMillis = if (used) 140 else 0))
+                                    (enter togetherWith exit).using(SizeTransform(clip = false))
                                 },
                                 label = "atom drop",
                             ) { animatedTile ->
-                                AtomTileFace(animatedTile.symbol, selected)
+                                AtomTileFace(animatedTile, selected)
                             }
                         }
                         number?.let {
@@ -627,19 +811,64 @@ private fun AtomBoard(game: GameState, onSelect: (Cell) -> Unit, reducedMotion: 
     }
 }
 
+private val METALS = setOf("Na", "K", "Ca", "Mg", "Li")
+
 @Composable
-private fun AtomTileFace(symbol: String, selected: Boolean) {
-    Box(
-        Modifier.fillMaxSize().background(if (selected) Green else atomColors[symbol] ?: Color.LightGray),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(symbol, fontSize = 19.sp, fontWeight = FontWeight.Black, color = if (selected) Color.White else Navy)
+private fun AtomTileFace(tile: AtomTile, selected: Boolean) {
+    val background = when {
+        selected -> Green
+        tile.isHiddenMystery -> MysteryPurple
+        tile.isLocked -> Color(0xFFD5DAE2)
+        tile.special == TileSpecial.GOLDEN -> Color(0xFFFFE27A)
+        else -> atomColors[tile.symbol] ?: Color.LightGray
+    }
+    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(background), contentAlignment = Alignment.Center) {
+        if (tile.isHiddenMystery) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("?", fontSize = 21.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(
+                    stringResource(if (tile.symbol in METALS) R.string.tile_metal else R.string.tile_nonmetal),
+                    fontSize = 7.sp, color = Color.White.copy(alpha = .85f), fontWeight = FontWeight.Bold, maxLines = 1,
+                )
+            }
+        } else if (tile.isCatalyst && !selected) {
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFFE9EDF2), Color(0xFFB9C2CE)))), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(tile.symbol, fontSize = 18.sp, fontWeight = FontWeight.Black, color = CatalystOrange)
+                    Text("⚡", fontSize = 9.sp)
+                }
+            }
+        } else if (tile.isNoble) {
+            Box(Modifier.fillMaxSize().background(Color(0xFFFFE3D6)), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(tile.symbol, fontSize = 17.sp, fontWeight = FontWeight.Black, color = Color(0xFFFF6F3C))
+                    Text("🎈", fontSize = 9.sp)
+                }
+            }
+        } else if (tile.isLocked) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(tile.symbol, fontSize = 15.sp, fontWeight = FontWeight.Black, color = Navy.copy(alpha = .45f))
+                Text(
+                    "🔒" + tile.unlockBy?.let(SubstanceCatalog::byId)?.formula?.withSubscripts().orEmpty(),
+                    fontSize = 8.sp, color = Navy, fontWeight = FontWeight.Bold, maxLines = 1,
+                )
+            }
+        } else {
+            Text(tile.symbol, fontSize = 19.sp, fontWeight = FontWeight.Black, color = if (selected) Color.White else Navy)
+        }
+        val badge = when {
+            tile.special == TileSpecial.GOLDEN -> "⭐"
+            tile.special == TileSpecial.CHAIN -> "💥"
+            tile.special == TileSpecial.MYSTERY && tile.revealed -> "❓"
+            else -> null
+        }
+        badge?.let { Text(it, fontSize = 9.sp, modifier = Modifier.align(Alignment.TopStart).padding(3.dp)) }
     }
 }
 
 @Composable
-private fun SelectionTray(game: GameState) {
-    val symbols = game.selection.map { game.board[it.index].symbol }
+private fun SelectionTray(game: GameState, beginner: Boolean = false) {
+    val symbols = game.selectedAtoms.map { game.board[it.index].symbol }
     val recognized = if (symbols.size >= 2) {
         when (val result = SubstanceCatalog.recognize(Composition.fromSymbols(symbols))) {
             is Recognition.Recognized -> result.substance
@@ -649,11 +878,16 @@ private fun SelectionTray(game: GameState) {
     } else null
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF7FF)), shape = RoundedCornerShape(13.dp)) {
         if (symbols.isEmpty()) {
-            Text(
-                stringResource(R.string.hunt_select_neighbours),
-                Modifier.fillMaxWidth().padding(10.dp),
-                textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = Navy,
-            )
+            Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.hunt_select_neighbours), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = Navy)
+                // New players get a starter molecule to try, so the first discovery comes quickly.
+                if (beginner) {
+                    Text(
+                        stringResource(if (game.uniqueDiscoveries.isEmpty()) R.string.tip_beginner else R.string.tip_beginner_2),
+                        fontSize = 11.sp, color = Coral, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+                    )
+                }
+            }
         } else {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(symbols.joinToString(" + "), fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.weight(1f))
@@ -662,11 +896,15 @@ private fun SelectionTray(game: GameState) {
                     Text(stringResource(R.string.hunt_ready_to_review), color = Navy.copy(alpha = .65f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 } else {
                     val first = recognized.id !in game.uniqueDiscoveries
-                    val points = GameEngine.score(recognized, first, game.consecutiveUnique).awarded
+                    val preview = GameEngine.preview(game, recognized)
+                    val points = preview.awarded
                     Column(horizontalAlignment = Alignment.End) {
                         Text(recognized.formula.withSubscripts(), fontWeight = FontWeight.Black, fontSize = 16.sp)
                         Text(recognized.displayName, fontSize = 10.sp, color = Navy.copy(alpha = .65f))
-                        Text(pluralStringResource(R.plurals.common_points_awarded, points, points), fontSize = 10.sp, color = Green, fontWeight = FontWeight.Bold)
+                        Text(
+                            (if (preview.golden) "⭐×2 " else "") + pluralStringResource(R.plurals.common_points_awarded, points, points),
+                            fontSize = 10.sp, color = Green, fontWeight = FontWeight.Bold,
+                        )
                     }
                 }
             }
@@ -675,16 +913,25 @@ private fun SelectionTray(game: GameState) {
 }
 
 @Composable
-private fun RecentDiscoveries(game: GameState) {
+private fun RecentDiscoveries(game: GameState, onBurn: () -> Unit = {}) {
     val recent = game.discoveryHistory.asReversed().distinct().take(5).mapNotNull { id ->
         SubstanceCatalog.all.firstOrNull { it.id == id }
     }
-    AnimatedVisibility(recent.isNotEmpty()) {
-        Row(
+    // Always takes its row, so the board does not shrink after the first discovery.
+    Box(Modifier.fillMaxWidth().height(29.dp)) {
+        if (recent.isNotEmpty() || game.burnableFuel != null) Row(
             Modifier.fillMaxWidth().padding(top = 5.dp).horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // A fuel found on this board can be burned once with the board's oxygen.
+            game.burnableFuel?.let { fuel ->
+                Text(
+                    "🔥 " + stringResource(R.string.burn_button, uk.edbetter.kemdaily.core.game.Fuels.substance(fuel).formula.withSubscripts()),
+                    Modifier.clip(RoundedCornerShape(9.dp)).background(CatalystOrange).clickable(onClick = onBurn).padding(horizontal = 9.dp, vertical = 4.dp),
+                    color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black,
+                )
+            }
             Text(stringResource(R.string.hunt_stat_found), fontSize = 10.sp, color = Navy.copy(alpha = .55f), fontWeight = FontWeight.Bold)
             recent.forEach { substance ->
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(9.dp)) {
@@ -696,21 +943,28 @@ private fun RecentDiscoveries(game: GameState) {
 }
 
 @Composable
-private fun MissionDialog(game: GameState, viewModel: MainViewModel, nav: NavHostController) {
+private fun MissionDialog(game: GameState, viewModel: MainViewModel, nav: NavHostController, reducedMotion: Boolean = false) {
+    val quip = remember { Quip.BOARD_MISSION.pick(null) }
     AlertDialog(
-        onDismissRequest = {}, icon = { Icon(Icons.Default.EmojiEvents, null, tint = Gold, modifier = Modifier.size(48.dp)) },
+        onDismissRequest = {},
+        icon = { DialogConfetti(reducedMotion) { Icon(Icons.Default.EmojiEvents, null, tint = Gold, modifier = Modifier.size(48.dp)) } },
         title = { Text(stringResource(R.string.hunt_mission_complete_title), fontWeight = FontWeight.Black) },
         text = {
-            Text(
-                stringResource(
-                    R.string.hunt_mission_complete_text,
-                    pluralStringResource(R.plurals.hunt_found_substances, game.uniqueDiscoveries.size, game.uniqueDiscoveries.size),
-                    pluralStringResource(R.plurals.hunt_moves_remaining, game.movesRemaining, game.movesRemaining),
-                    game.score,
-                ),
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(quip), color = MysteryPurple, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(
+                        R.string.hunt_mission_complete_text,
+                        pluralStringResource(R.plurals.hunt_found_substances, game.uniqueDiscoveries.size, game.uniqueDiscoveries.size),
+                        pluralStringResource(R.plurals.hunt_moves_remaining, game.movesRemaining, game.movesRemaining),
+                        game.score,
+                    ),
+                )
+                val card by viewModel.newCard.collectAsStateWithLifecycle()
+                card?.let { ElementCardReveal(it) }
+            }
         },
-        confirmButton = { Button(viewModel::continueMission) { Text(stringResource(R.string.hunt_keep_discovering)) } },
+        confirmButton = { Button({ viewModel.dismissCard(); viewModel.continueMission() }) { Text(stringResource(R.string.hunt_keep_discovering)) } },
         dismissButton = {
             val activity = LocalContext.current.findActivity()
             OutlinedButton({
@@ -722,7 +976,14 @@ private fun MissionDialog(game: GameState, viewModel: MainViewModel, nav: NavHos
 }
 
 @Composable
-private fun DiscoveryDialog(game: GameState, viewModel: MainViewModel) {
+private fun DiscoveryDialog(
+    game: GameState,
+    viewModel: MainViewModel,
+    newToBook: String? = null,
+    sqGain: Pair<String, Int>? = null,
+    reducedMotion: Boolean = false,
+    quip: String? = null,
+) {
     val discovery = game.lastDiscovery ?: return
     val item = discovery.substance
     val score = discovery.score
@@ -740,6 +1001,11 @@ private fun DiscoveryDialog(game: GameState, viewModel: MainViewModel) {
                     Modifier.fillMaxWidth().background(Color(0xFFE9FAFF)).padding(top = 22.dp, bottom = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
+                    if (!reducedMotion) {
+                        val celebrate = discovery.score.golden || discovery.completedReaction != null
+                        Confetti(1, reducedMotion, Modifier.matchParentSize(), pieces = if (celebrate) 90 else 45)
+                        Burst(if (celebrate) Gold else Green.copy(alpha = .6f), Modifier.matchParentSize(), sparks = if (celebrate) 34 else 18)
+                    }
                     Text("🍃", fontSize = 34.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 20.dp))
                     Text("✨", fontSize = 28.sp, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 20.dp))
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -753,6 +1019,25 @@ private fun DiscoveryDialog(game: GameState, viewModel: MainViewModel) {
                         Text(item.formula.withSubscripts(), color = Navy, fontWeight = FontWeight.Black, fontSize = 34.sp)
                         Text(item.displayName, color = Navy, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                         Text(item.category.label, color = Navy.copy(alpha = .58f), fontSize = 11.sp)
+                        quip?.let {
+                            Spacer(Modifier.height(8.dp))
+                            Text(it, color = MysteryPurple, fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 16.dp))
+                        }
+                        // The learning moment: this substance is new to the player and raises their Science Quotient.
+                        if (newToBook == item.id) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                "📖 " + stringResource(R.string.discovery_new_page),
+                                Modifier.clip(CircleShape).background(MysteryPurple).padding(horizontal = 12.dp, vertical = 4.dp),
+                                color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                            )
+                        }
+                        sqGain?.takeIf { it.first == item.id }?.let { (_, gain) ->
+                            Text(
+                                "🧠 " + stringResource(R.string.sq_gain, gain),
+                                color = MysteryPurple, fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp),
+                            )
+                        }
                     }
                 }
                 Card(
@@ -786,6 +1071,19 @@ private fun DiscoveryDialog(game: GameState, viewModel: MainViewModel) {
                     ).joinToString(" · "),
                     color = Navy.copy(alpha = .55f), fontSize = 10.sp,
                 )
+                val bonuses = listOfNotNull(
+                    if (score.golden) "⭐ " + stringResource(R.string.discovery_golden) else null,
+                    if (score.featured > 0) "🕵️ " + stringResource(R.string.discovery_case_solved, score.featured) else null,
+                    if (discovery.chainPairs > 0) "💥 " + stringResource(R.string.hunt_msg_chain, discovery.chainPairs) + " +${score.chain}" else null,
+                    if (discovery.precipitated) "⬇️ " + stringResource(R.string.precipitate) else null,
+                )
+                if (bonuses.isNotEmpty()) {
+                    Text(bonuses.joinToString("   "), color = Color(0xFFB07C00), fontSize = 13.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 6.dp))
+                }
+                if (score.featured > 0) Riddles.of(item)?.let { riddle ->
+                    Text("“$riddle”", color = Navy.copy(alpha = .7f), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
+                }
+                discovery.completedReaction?.let { ReactionCompleteCard(it, reducedMotion) }
                 Button(
                     viewModel::dismissDiscovery,
                     modifier = Modifier.fillMaxWidth().padding(18.dp).height(52.dp),
@@ -883,8 +1181,8 @@ private fun SessionDiscoveriesDialog(game: GameState, onDismiss: () -> Unit) {
     val discoveries = game.discoveryHistory.distinct().mapNotNull { id ->
         SubstanceCatalog.all.firstOrNull { it.id == id }
     }
-    val missionDiscoveries = discoveries.take(MISSION_TARGET)
-    val extraDiscoveries = discoveries.drop(MISSION_TARGET)
+    val missionDiscoveries = discoveries.take(game.missionTarget)
+    val extraDiscoveries = discoveries.drop(game.missionTarget)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Card(
             Modifier.fillMaxWidth().padding(18.dp).heightIn(max = 720.dp).widthIn(max = 500.dp),
@@ -961,7 +1259,7 @@ private fun DiscoverySummaryRow(substance: Substance, timesFound: Int) {
     }
 }
 
-private fun String.withSubscripts(): String = buildString {
+internal fun String.withSubscripts(): String = buildString {
     this@withSubscripts.forEach { character ->
         append(
             when (character) {
@@ -974,15 +1272,21 @@ private fun String.withSubscripts(): String = buildString {
 }
 
 @Composable
-private fun ResultDialog(game: GameState, viewModel: MainViewModel, nav: NavHostController) {
+private fun ResultDialog(game: GameState, viewModel: MainViewModel, nav: NavHostController, reducedMotion: Boolean = false) {
     val context = LocalContext.current
     val challengeResult by viewModel.challengeResult.collectAsStateWithLifecycle()
     val shareable = viewModel.challengeFor(game)
+    val quip = remember { (if (game.missionAchieved) Quip.BOARD_END_GREAT else Quip.BOARD_END).pick(null) }
     AlertDialog(
-        onDismissRequest = {}, icon = { Icon(Icons.Default.Star, null, tint = Gold) },
+        onDismissRequest = {},
+        icon = {
+            if (game.missionAchieved) DialogConfetti(reducedMotion) { Icon(Icons.Default.Star, null, tint = Gold) }
+            else Icon(Icons.Default.Star, null, tint = Gold)
+        },
         title = { Text(stringResource(if (game.missionAchieved) R.string.hunt_result_brilliant else R.string.hunt_result_complete)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(quip), color = MysteryPurple, fontWeight = FontWeight.Bold)
                 challengeResult?.let { result ->
                     val beaten = result.outcome == ChallengeCode.Outcome.BEATEN
                     Text(
@@ -992,8 +1296,19 @@ private fun ResultDialog(game: GameState, viewModel: MainViewModel, nav: NavHost
                     )
                 }
                 Text(pluralStringResource(R.plurals.hunt_result_summary, game.uniqueDiscoveries.size, game.score, game.uniqueDiscoveries.size))
+                if (viewModel.isPerfect(game)) {
+                    val perfect by viewModel.perfectBoards.collectAsStateWithLifecycle()
+                    Box(Modifier.fillMaxWidth().height(70.dp), contentAlignment = Alignment.Center) {
+                        Burst(Gold, Modifier.matchParentSize(), sparks = 40)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(stringResource(R.string.perfect_board), color = Navy, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                            Text(stringResource(R.string.perfect_count, perfect), color = Navy.copy(alpha = .6f), fontSize = 12.sp)
+                        }
+                    }
+                }
                 if (shareable != null) {
-                    OutlinedButton({ shareChallenge(context, shareable, viewModel) }, Modifier.fillMaxWidth()) {
+                    val sq by viewModel.sq.collectAsStateWithLifecycle()
+                    OutlinedButton({ shareResultCard(context, game, sq, viewModel.boardDate, shareable, viewModel) }, Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.Share, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.challenge_button))
                     }
                 }
@@ -1008,6 +1323,18 @@ private fun ResultDialog(game: GameState, viewModel: MainViewModel, nav: NavHost
             OutlinedButton({ showAdThen(activity) { nav.popBackStack() } }) { Text(stringResource(R.string.common_home)) }
         },
     )
+}
+
+/**
+ * Confetti raining over a whole AlertDialog from its icon slot: the canvas is bigger than the slot
+ * and the dialog's rounded surface clips it, so the pieces fall behind the title and text.
+ */
+@Composable
+private fun DialogConfetti(reducedMotion: Boolean, icon: @Composable () -> Unit) {
+    Box(contentAlignment = Alignment.Center) {
+        Confetti(1, reducedMotion, Modifier.requiredSize(360.dp, 520.dp).offset(y = 230.dp))
+        icon()
+    }
 }
 
 /** "245" or, when the challenge carries a time, "245 in 5:12". */
@@ -1034,12 +1361,13 @@ private fun challengeDate(context: Context, code: ChallengeCode): String =
 private fun challengeTimeNote(context: Context, code: ChallengeCode): String =
     if (code.hasTime) "\n" + context.getString(R.string.challenge_time_note, ChallengeCode.formatTime(code.seconds)) else ""
 
-private fun shareChallenge(context: Context, code: ChallengeCode, viewModel: MainViewModel) {
+private fun shareChallenge(context: Context, code: ChallengeCode, viewModel: MainViewModel, summary: String? = null) {
     val message = when (code.mode) {
         ChallengeCode.Mode.BOARD -> R.string.challenge_share_board
         ChallengeCode.Mode.SCIENCE -> R.string.challenge_share_science
     }
-    val text = context.getString(message, code.score, code.count, challengeDate(context, code), code.url, code.code) +
+    val text = (summary?.let { it + "\n\n" } ?: "") +
+        context.getString(message, code.score, code.count, challengeDate(context, code), code.url, code.code) +
         challengeTimeNote(context, code)
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
@@ -1174,8 +1502,30 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
     var solved by remember(mysteryOffset) { mutableStateOf(mysteryOffset == restoredRun.mysteryOffset && restoredRun.solved) }
     var revealed by remember(mysteryOffset) { mutableStateOf(mysteryOffset == restoredRun.mysteryOffset && restoredRun.revealed) }
     var message by remember(mysteryOffset) { mutableStateOf<String?>(null) }
+    // Whether this solve added a new exhibit to the Science Museum (and SQ).
+    var newExhibit by remember(mysteryOffset) { mutableStateOf(false) }
+    val rankUp by viewModel.rankUp.collectAsStateWithLifecycle()
+    val sqState by viewModel.sq.collectAsStateWithLifecycle()
+    rankUp?.let { rank -> RankUpDialog(rank, sqState.sq, false, viewModel::dismissRankUp) }
     val complete by remember(mysteryOffset) { derivedStateOf { solved || revealed } }
     val answerLength = mystery.normalizedAnswer.length
+    // Game feel: sounds, haptics, shakes, pops and the lab assistant's jokes (ScienceFx.kt).
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val reducedMotion = settings.calmMotion
+    val view = androidx.compose.ui.platform.LocalView.current
+    var shakeTick by remember { mutableStateOf(0) }
+    var celebrateTick by remember { mutableStateOf(0) }
+    var scorePopTick by remember { mutableStateOf(0) }
+    var scorePopPoints by remember { mutableStateOf(0) }
+    var combo by remember(mysteryOffset) { mutableStateOf(0) }
+    var quipRes by remember { mutableStateOf<Int?>(null) }
+    fun say(quip: Quip) { quipRes = quip.pick(quipRes) }
+    fun feel(moment: Moment, pitch: Double = 1.0) = Feedback.play(view, moment, settings.sound, settings.vibration, pitch)
+    fun celebrate(points: Int) {
+        celebrateTick++
+        scorePopPoints = points
+        scorePopTick++
+    }
     fun saveRun(
         storedVisibleClues: Int = visibleClues,
         storedGuessedLetters: Set<Char> = guessedLetters,
@@ -1211,21 +1561,12 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
             saveRun(storedSolved = true)
         }
     }
-    val displayAnswer = buildString {
-        mystery.answer.uppercase().forEach { character ->
-            if (character.isLetter()) {
-                append(if (character.uppercaseChar() in guessedLetters) character.uppercaseChar() else '＿')
-                append(' ')
-            } else if (character.isWhitespace()) {
-                append(if (answerLength > 14) "\n" else "  ")
-            }
-        }
-    }.trim()
-
     Scaffold(
         topBar = { AppBar(stringResource(if (challenge) R.string.challenge_menu_title else R.string.home_science_title), leave) },
         containerColor = Color(0xFFF4F7FB),
     ) { padding ->
+        // Confetti over the whole screen when a mystery is cracked; it only draws, so taps go through.
+        Confetti(celebrateTick, reducedMotion, Modifier.fillMaxSize().padding(padding).zIndex(1f))
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),
@@ -1239,20 +1580,16 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                 ) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                stringResource(R.string.science_run_score, totalScore),
-                                modifier = Modifier.weight(1f),
-                                color = Color.White,
-                                fontWeight = FontWeight.Black,
-                                fontSize = 13.sp,
-                            )
-                            val displayedLives = lives.coerceIn(0, ScienceMysteries.STARTING_LIVES)
-                            Text(
-                                "${"♥".repeat(displayedLives)}${"♡".repeat(ScienceMysteries.STARTING_LIVES - displayedLives)}",
-                                color = Coral,
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.Black,
-                            )
+                            Box(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.science_run_score, rollingNumber(totalScore, reducedMotion)),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 13.sp,
+                                )
+                                ScorePop(scorePopPoints, scorePopTick, reducedMotion, Modifier.padding(start = 90.dp))
+                            }
+                            HeartsRow(lives.coerceIn(0, ScienceMysteries.STARTING_LIVES), ScienceMysteries.STARTING_LIVES, reducedMotion)
                         }
                         Text(
                             stringResource(R.string.science_run_status, mysteryOffset + 1, todaysMysteries.size, savedBest),
@@ -1261,11 +1598,24 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
+                                // From launch, each of the day's three mysteries has a role.
+                                ScienceMysteries.slotFor(restoredRun.date, mysteryOffset)?.let { slot ->
+                                    Text(
+                                        stringResource(
+                                            when (slot) {
+                                                MysterySlot.WARM_UP -> R.string.science_slot_warm_up
+                                                MysterySlot.INVESTIGATION -> R.string.science_slot_investigation
+                                                MysterySlot.THINK_DEEPER -> R.string.science_slot_think_deeper
+                                            },
+                                        ),
+                                        color = Color.White.copy(alpha = .75f), fontWeight = FontWeight.Bold, fontSize = 11.sp,
+                                    )
+                                }
                                 Text(mystery.category.localizedLabel().uppercase(), color = Gold, fontWeight = FontWeight.Black, fontSize = 11.sp, letterSpacing = 1.3.sp)
                                 Text(mystery.category.localizedPrompt(), color = Color.White, fontWeight = FontWeight.Black, fontSize = 25.sp)
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(points.toString(), color = Gold, fontWeight = FontWeight.Black, fontSize = 28.sp)
+                                Text(rollingNumber(points, reducedMotion).toString(), color = Gold, fontWeight = FontWeight.Black, fontSize = 28.sp)
                                 Text(stringResource(R.string.science_possible_points), color = Color.White.copy(alpha = .62f), fontSize = 10.sp)
                             }
                         }
@@ -1279,18 +1629,15 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                 }
             }
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                Card(
+                    Modifier.shake(shakeTick, reducedMotion),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(18.dp),
+                ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            if (complete) mystery.answer.uppercase() else displayAnswer,
-                            modifier = Modifier.fillMaxWidth(),
-                            color = if (complete) Green else Navy,
-                            fontWeight = FontWeight.Black,
-                            fontSize = if (answerLength > 14) 20.sp else 25.sp,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 30.sp,
-                        )
-                        Spacer(Modifier.height(5.dp))
+                        AnswerTiles(mystery.answer, guessedLetters, complete, solved, reducedMotion)
+                        Spacer(Modifier.height(8.dp))
                         Text(
                             stringResource(
                                 R.string.science_answer_shape,
@@ -1302,7 +1649,18 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                         )
                     }
                 }
+                // Floats over the card's corner, so it never shifts the keyboard.
+                if (!complete) ComboChip(combo, reducedMotion, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-12).dp))
+                // Confetti over the answer when a mystery is cracked or a run ends well.
+                if (celebrateTick > 0 && !reducedMotion) {
+                    androidx.compose.runtime.key(celebrateTick) {
+                        Burst(Gold, Modifier.matchParentSize(), sparks = 34)
+                        Burst(Green, Modifier.matchParentSize(), sparks = 18)
+                    }
+                }
+                }
             }
+            item { QuipBubble(quipRes?.let { stringResource(it) }, reducedMotion) }
             items(visibleClues) { index ->
                 Card(
                     colors = CardDefaults.cardColors(
@@ -1329,32 +1687,52 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
                                 keyboardRow.forEach { letter ->
                                     val alreadyGuessed = letter in guessedLetters
+                                    val inAnswer = letter in mystery.normalizedAnswer
+                                    // Used keys stay coloured: green for a hit, coral for a miss.
+                                    val keyColour = when {
+                                        !alreadyGuessed -> Color.White
+                                        inAnswer -> Green.copy(alpha = .22f)
+                                        else -> Coral.copy(alpha = .16f)
+                                    }
                                     Box(
                                         Modifier.size(width = 31.dp, height = 40.dp)
-                                            .background(if (alreadyGuessed) Navy.copy(alpha = .08f) else Color.White, RoundedCornerShape(8.dp))
+                                            .background(keyColour, RoundedCornerShape(8.dp))
                                             .border(1.dp, Navy.copy(alpha = .12f), RoundedCornerShape(8.dp))
                                             .clickable(enabled = !alreadyGuessed) {
                                                 val updatedGuesses = guessedLetters + letter
                                                 guessedLetters = updatedGuesses
                                                 message = null
                                                 if (letter in mystery.normalizedAnswer) {
+                                                    combo++
                                                     if (mystery.normalizedAnswer.toSet().all { it in updatedGuesses }) {
                                                         solved = true
+                                                        newExhibit = viewModel.mysterySolved(mystery.id)
                                                         if (wrongAnswers == 0) points += ScienceMysteries.PERFECT_BONUS
                                                         val updatedScore = totalScore + points
                                                         totalScore = updatedScore
                                                         solvedCount++
                                                         recordBest(updatedScore)
                                                         saveRun(storedGuessedLetters = updatedGuesses, storedSolved = true)
+                                                        feel(Moment.GOLDEN)
+                                                        celebrate(points)
+                                                        say(if (wrongAnswers == 0) Quip.PERFECT else Quip.SOLVED)
                                                     } else {
                                                         saveRun(storedGuessedLetters = updatedGuesses)
+                                                        feel(Moment.FOUND, comboPitch(combo))
+                                                        // A joke every few hits keeps it fresh without nagging.
+                                                        if (combo == 3 || combo == 5 || kotlin.random.Random.nextInt(4) == 0) say(Quip.CORRECT)
                                                     }
                                                 } else {
+                                                    combo = 0
+                                                    shakeTick++
+                                                    feel(Moment.MISS)
                                                     wrongAnswers++
                                                     points = (points - 10).coerceAtLeast(0)
                                                     val remainingLives = (lives - 1).coerceAtLeast(0)
                                                     lives = remainingLives
+                                                    say(if (remainingLives == 1) Quip.LAST_LIFE else Quip.WRONG)
                                                     if (remainingLives == 0) {
+                                                        say(Quip.RUN_OVER)
                                                         revealed = true
                                                         runOver = true
                                                         recordBest(totalScore)
@@ -1379,7 +1757,11 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                                     ) {
                                         Text(
                                             letter.toString(),
-                                            color = if (alreadyGuessed) Navy.copy(alpha = .28f) else Navy,
+                                            color = when {
+                                                !alreadyGuessed -> Navy
+                                                inAnswer -> Green
+                                                else -> Coral.copy(alpha = .6f)
+                                            },
                                             fontWeight = FontWeight.Black,
                                             fontSize = 13.sp,
                                         )
@@ -1407,6 +1789,8 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                                 points = (points - 15).coerceAtLeast(0)
                                 message = null
                                 saveRun(storedVisibleClues = visibleClues, storedPoints = points)
+                                feel(Moment.REPEAT)
+                                say(Quip.CLUE)
                             },
                             enabled = visibleClues < mystery.clues.size,
                             modifier = Modifier.weight(1.35f),
@@ -1422,6 +1806,9 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                                     recordBest(totalScore)
                                 }
                                 saveRun(storedPoints = 0, storedRevealed = true, storedRunOver = remainingLives == 0)
+                                combo = 0
+                                feel(Moment.MISS)
+                                say(if (remainingLives == 0) Quip.RUN_OVER else Quip.SKIP)
                             },
                             modifier = Modifier.weight(1f),
                         ) { Text(stringResource(R.string.science_skip)) }
@@ -1445,6 +1832,7 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                                 fontSize = 22.sp,
                             )
                             if (wrongAnswers == 0 && solved) Text(pluralStringResource(R.plurals.science_perfect_bonus, ScienceMysteries.PERFECT_BONUS, ScienceMysteries.PERFECT_BONUS), color = Green, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            if (solved && newExhibit) Text(stringResource(R.string.museum_new, ScienceQuotient.PER_MYSTERY), color = MysteryPurple, fontWeight = FontWeight.Black, fontSize = 13.sp)
                             if (runOver && lastOfToday && lives > 0) Text(pluralStringResource(R.plurals.science_life_bonus, lives, lives * ScienceMysteries.LIFE_BONUS, lives), color = Green, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             if (wrongAnswers > 0 && solved) Text(pluralStringResource(R.plurals.science_solved_after, wrongAnswers, wrongAnswers), color = Navy.copy(alpha = .62f), fontSize = 12.sp)
                             Text(mystery.story, color = Navy, lineHeight = 21.sp)
@@ -1460,11 +1848,16 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                             if (runOver) {
                                 leave()
                             } else if (lastOfToday) {
-                                totalScore += lives * ScienceMysteries.LIFE_BONUS
+                                val lifeBonus = lives * ScienceMysteries.LIFE_BONUS
+                                totalScore += lifeBonus
                                 runOver = true
                                 recordBest(totalScore)
                                 saveRun(storedRunOver = true)
+                                feel(Moment.RANK_UP)
+                                celebrate(lifeBonus)
+                                say(Quip.RUN_OVER)
                             } else {
+                                quipRes = null
                                 val nextOffset = mysteryOffset + 1
                                 val nextNumber = mysteryNumber + 1
                                 mysteryOffset = nextOffset
@@ -1532,6 +1925,19 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
                     }
                 }
                 if (runOver && !challenge) {
+                    // Perfect investigation: all three solved without losing a life.
+                    if (solvedCount >= ScienceMysteries.PER_DAY && lives >= ScienceMysteries.STARTING_LIVES) {
+                        item {
+                            val count = remember { viewModel.recordPerfectInvestigation(restoredRun.date) }
+                            PerfectInvestigationCard(count)
+                        }
+                    }
+                    uk.edbetter.kemdaily.data.Connections.forDate(restoredRun.date)?.let { connection ->
+                        item { ConnectionCard(restoredRun.date, connection, viewModel) }
+                    }
+                    uk.edbetter.kemdaily.data.SecretMysteries.forDate(restoredRun.date)?.let { secret ->
+                        item { SecretMysteryCard(restoredRun.date, secret, viewModel) }
+                    }
                     item {
                         Text(
                             stringResource(R.string.science_done_today),
@@ -1548,7 +1954,7 @@ private fun ScienceUncoveredScreen(nav: NavHostController, viewModel: MainViewMo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppBar(title: String, back: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
+internal fun AppBar(title: String, back: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
         title = { Text(title, fontWeight = FontWeight.ExtraBold) },
         navigationIcon = { IconButton(back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
@@ -1808,7 +2214,7 @@ private fun ElementOfDayScreen(nav: NavHostController, viewModel: MainViewModel)
                         )
                     }
                 }
-                item { ElementTileRow(element, tint, animate = !settings.reducedMotion) }
+                item { ElementTileRow(element, tint, animate = !settings.calmMotion) }
                 item {
                     Text(
                         listOfNotNull(
@@ -2591,7 +2997,35 @@ private fun SettingsScreen(nav: NavHostController, viewModel: MainViewModel) {
             SettingRow(stringResource(R.string.settings_sound), stringResource(R.string.settings_sound_description), settings.sound, viewModel::setSound)
             SettingRow(stringResource(R.string.settings_vibration), stringResource(R.string.settings_vibration_description), settings.vibration, viewModel::setVibration)
             SettingRow(stringResource(R.string.settings_reduced_motion), stringResource(R.string.settings_reduced_motion_description), settings.reducedMotion, viewModel::setReducedMotion)
+            Row(
+                Modifier.fillMaxWidth().clickable { viewModel.replayIntro() }.padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_intro), fontWeight = FontWeight.Bold, color = Navy)
+                    Text(stringResource(R.string.settings_intro_description), fontSize = 12.sp, color = Navy.copy(alpha = .65f))
+                }
+                Text("▶", color = Green, fontWeight = FontWeight.Black, fontSize = 18.sp)
+            }
             val context = LocalContext.current
+            // Android 13+ needs runtime permission. Ask only when the player turns the reminder on;
+            // a refusal leaves the switch off rather than pretending it is scheduled.
+            val reminderPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                if (granted) viewModel.setDailyReminder(true)
+            }
+            SettingRow(
+                stringResource(R.string.settings_reminder),
+                stringResource(R.string.settings_reminder_description),
+                settings.dailyReminder,
+            ) { on ->
+                when {
+                    !on -> viewModel.setDailyReminder(false)
+                    Build.VERSION.SDK_INT >= 33 &&
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ->
+                        reminderPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else -> viewModel.setDailyReminder(true)
+                }
+            }
             var showLanguageDialog by remember { mutableStateOf(false) }
             val currentLanguage = AppLanguage.fromTag(settings.languageTag)
             val currentLanguageLabel = if (currentLanguage == AppLanguage.SYSTEM) {

@@ -6,6 +6,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
+    id("androidx.baselineprofile")
 }
 
 // Play upload-key credentials live in an untracked keystore.properties (see keystore.properties.example).
@@ -45,8 +46,8 @@ android {
         applicationId = "uk.edbetter.kemdaily"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 6
+        versionName = "1.0.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -109,6 +110,9 @@ tasks.configureEach {
 }
 
 dependencies {
+    // Installs the Baseline Profile so startup code is compiled at install time, not on first launch.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    baselineProfile(project(":baselineprofile"))
     val composeBom = platform("androidx.compose:compose-bom:2025.05.01")
     val firebaseBom = platform("com.google.firebase:firebase-bom:35.0.1")
     implementation(composeBom)

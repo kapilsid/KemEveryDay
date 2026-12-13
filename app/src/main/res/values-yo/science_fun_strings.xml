@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Science Uncovered: combo chip and the lab assistant's jokes. -->
+<resources>
+    <string name="fun_combo">Àkójọ ×%1$d 🔥</string>
+    <string name="fun_correct_1">Ó dáa! Lẹ́tà yẹn farapamọ́ níwájú rẹ 🔍</string>
+    <string name="fun_correct_2">Ó ti so pọ̀! ⚗️</string>
+    <string name="fun_correct_3">Ọpọlọ rẹ ń ṣiṣẹ́ gidi lónìí 🔥</string>
+    <string name="fun_correct_4">Ẹ̀wù yàrá-ìdánwò: o ti yẹ fún un 🥼</string>
+    <string name="fun_correct_5">Ó fẹ́rẹ̀ẹ́ jẹ́ eureka! Máa bá a lọ 💡</string>
+    <string name="fun_wrong_1">Ẹ́ẹ̀, lẹ́tà yẹn ṣẹ̀ṣẹ̀ fò lọ bí èéfín 💨</string>
+    <string name="fun_wrong_2">Eku yàrá-ìdánwò ń mi orí 🐭</string>
+    <string name="fun_wrong_3">Kò tíì péye. Sáyẹ́ǹsì jẹ́ ká tún gbìyànjú! 🧪</string>
+    <string name="fun_wrong_4">Ìyẹn kò ṣiṣẹ́ 🫧</string>
+    <string name="fun_wrong_5">Àwọn onímọ̀ sáyẹ́ǹsì ńlá pàápàá máa ń bẹ́ ife-ìdánwò nígbà míì 💥</string>
+    <string name="fun_wrong_6">Máíkíròsíkópù kò rí nǹkan kan níbẹ̀ 🔬</string>
+    <string name="fun_last_life">Ọkàn ìkẹyìn! Fara balẹ̀, onímọ̀ sáyẹ́ǹsì 😬</string>
+    <string name="fun_solved_1">A ti yanjú àdììtú! 🎉</string>
+    <string name="fun_solved_2">Ẹjọ́ ti parí, Olùwádìí Sáyẹ́ǹsì 🕵️</string>
+    <string name="fun_solved_3">Bùú! Ìmọ̀ ti dé 💥</string>
+    <string name="fun_solved_4">Àwọn neuron rẹ yẹ fún ìpanu 🍪</string>
+    <string name="fun_solved_5">Ìyanjú bí inú ìwé! 📚</string>
+    <string name="fun_perfect">Láìsí àṣìṣe! Kò sí lẹ́tà kan tí kò tọ́ 🌟</string>
+    <string name="fun_clue_1">Àmì kan! Ọ̀rọ̀ ń dùn sí i 🧐</string>
+    <string name="fun_clue_2">Àmì tuntun, tààrà láti yàrá-ìdánwò 📜</string>
+    <string name="fun_skip_1">A fò ó! Àdììtú sá lọ… fún báyìí 🏃</string>
+    <string name="fun_skip_2">Ìpadàsẹ́yìn ọgbọ́n 🏳️</string>
+    <string name="fun_run_over_1">Eré parí! Yàrá-ìdánwò rẹ ń yangàn nípa rẹ 🧑‍🔬</string>
+    <string name="fun_run_over_2">Ìdánwò parí. Àbájáde: ó wúni lórí! 📈</string>
+    <!-- Molecule Board -->
+    <string name="fun_board_new_1">Mọ́lẹ́kúlù tuntun, tààrà láti pátákó! 🧪</string>
+    <string name="fun_board_new_2">Àwọn átọ̀mù gbà! 💍</string>
+    <string name="fun_board_new_3">Tábìlì periodic rẹ ń yangàn nípa rẹ 📋</string>
+    <string name="fun_board_new_4">Ìpele kẹ́mísírì: ń gòkè 📈</string>
+    <string name="fun_board_new_5">Ìsopọ̀ yẹn le bí àpáta 🪨</string>
+    <string name="fun_board_repeat_1">Ó ti ṣẹlẹ̀ rí! O ti ṣe èyí tẹ́lẹ̀ 🔁</string>
+    <string name="fun_board_repeat_2">Àyànfẹ́ àtijọ́, ó ṣì dùn 🍪</string>
+    <string name="fun_board_repeat_3">Mọ́lẹ́kúlù kan náà, ìrántí tuntun 📸</string>
+    <string name="fun_board_miss_1">Àwọn átọ̀mù yẹn kò bá ara wọn sọ̀rọ̀ 🙅</string>
+    <string name="fun_board_miss_2">Àwọn átọ̀mù yẹn kọ ara wọn 💔</string>
+    <string name="fun_board_miss_3">Ìṣẹ̀dá kò tíì fọwọ́ sí ìyẹn 📝</string>
+    <string name="fun_board_miss_4">Ọgbọ́n tuntun! Ṣùgbọ́n yàrá-ìdánwò kò ní àkọsílẹ̀ rẹ̀ 🤔</string>
+    <string name="fun_board_mission_1">Iṣẹ́ parí! Yàrá-ìdánwò ń ṣe àríyá 🎉</string>
+    <string name="fun_board_mission_2">Nǹkan tuntun mẹ́wàá! Ẹ pe àwọn oníròyìn 📰</string>
+    <string name="fun_board_end_great_1">Irú pátákó wo nìyí! Àwọn átọ̀mù yóò sọ̀rọ̀ nípa rẹ̀ fún ọjọ́ púpọ̀ 🏆</string>
+    <string name="fun_board_end_great_2">Ìwádìí àgbàyanu! Tẹrí ba 🙇</string>
+    <string name="fun_board_end_1">Ìwádìí tó dáa! Àwọn átọ̀mù ń dúró dè ọ́ lọ́la ⚛️</string>
+    <string name="fun_board_end_2">Gbogbo onímọ̀ kẹ́mísírì bẹ̀rẹ̀ láti ibìkan. Pátákó ọ̀la jẹ́ tìrẹ 💪</string>
+</resources>

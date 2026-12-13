@@ -4,45 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kemistri Everyday Challenge</title>
-<meta name="description" content="A friend has challenged you to beat their score in Kemistri Everyday.">
+<meta name="description" content="Play your friend's Kemistri Everyday Daily Molecule Board and try to beat their score.">
 <meta name="robots" content="noindex">
 <style>
   :root { --sky:#e8faff; --navy:#082153; --panel:#ffffff; --line:#cfe3ea; --green:#09ae67; --button:#07834c; --coral:#f33d6b;
-          --muted:#4f6375; }
+          --muted:#4f6375; --gold:#f2b200; }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
          background:radial-gradient(circle at 30% 10%, #ffffff 0%, var(--sky) 60%); color:var(--navy);
          font:16px/1.5 Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; padding:24px 16px; }
-  .card { width:100%; max-width:440px; background:var(--panel); border:1px solid var(--line);
-          border-radius:20px; padding:28px 24px; text-align:center; box-shadow:0 20px 50px rgba(8,33,83,.12); }
-  .brand { color:var(--green); font-weight:900; font-size:26px; letter-spacing:.3px; margin:0 0 4px; }
+  .card { width:100%; max-width:460px; background:var(--panel); border:1px solid var(--line);
+          border-radius:20px; padding:24px; text-align:center; box-shadow:0 20px 50px rgba(8,33,83,.12); }
+  .brand { color:var(--green); font-weight:900; font-size:24px; letter-spacing:.3px; margin:0 0 4px; }
   h1 { font-size:21px; margin:14px 0 6px; }
   p { color:var(--muted); margin:6px 0; }
-  .score { font-size:56px; font-weight:900; color:var(--green); line-height:1.1; margin:10px 0 2px; }
-  .code { display:inline-block; user-select:all; -webkit-user-select:all; margin:14px 0 4px; padding:8px 18px; border:2px dashed var(--green);
-          border-radius:12px; font-size:24px; font-weight:800; letter-spacing:2px; }
-  .btn { display:block; width:100%; margin-top:12px; padding:14px; border-radius:14px; font-weight:800;
+  .score { font-size:52px; font-weight:900; color:var(--green); line-height:1.1; margin:8px 0 2px; }
+  .code { display:inline-block; user-select:all; -webkit-user-select:all; margin:12px 0 4px; padding:6px 14px; border:2px dashed var(--green);
+          border-radius:12px; font-size:18px; font-weight:800; letter-spacing:1px; }
+  .btn { display:block; width:100%; margin-top:10px; padding:13px; border-radius:14px; font-weight:800;
          font-size:16px; text-decoration:none; border:0; cursor:pointer; font-family:inherit; }
   .primary { background:var(--button); color:#fff; }
   .secondary { background:transparent; color:var(--green); border:2px solid var(--green); }
-  .steps { text-align:left; margin:18px 0 0; padding-left:20px; color:var(--muted); font-size:14px; }
   .error { color:var(--coral); }
-  .hidden { display:none; }
+  .hidden { display:none !important; }
+
+  /* Board */
+  .hud { display:flex; justify-content:space-between; gap:8px; margin:14px 0 10px; }
+  .stat { flex:1; background:var(--sky); border-radius:12px; padding:8px 4px; }
+  .stat b { display:block; font-size:20px; }
+  .stat span { font-size:11px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); font-weight:700; }
+  .board { display:grid; grid-template-columns:repeat(5, 1fr); gap:7px; margin:0 auto; max-width:340px; }
+  .tile { position:relative; aspect-ratio:1; border-radius:12px; border:2px solid transparent; background:#eef6fa;
+          color:var(--navy); font-weight:900; font-size:16px; display:flex; align-items:center; justify-content:center;
+          cursor:pointer; user-select:none; -webkit-user-select:none; transition:transform .08s ease; }
+  .tile:active { transform:scale(.96); }
+  .tile.selected { background:var(--green); color:#fff; border-color:#067a4a; }
+  .tile.hinted { box-shadow:0 0 0 3px var(--gold); }
+  .tile.golden { background:linear-gradient(145deg,#fff3c4,#ffe08a); }
+  .tile.mystery { background:#dfe9f0; color:#7b8a99; }
+  .tile.special { font-style:italic; }
+  .tile .num { position:absolute; top:3px; left:5px; font-size:10px; font-weight:800; opacity:.85; }
+  .tile .tag { position:absolute; bottom:2px; right:4px; font-size:9px; font-weight:800; opacity:.6; }
+  .msg { min-height:20px; color:var(--coral); font-weight:700; font-size:13px; margin:10px 0 2px; }
+  .controls { display:flex; gap:8px; margin-top:4px; }
+  .controls .btn { margin-top:0; }
+  .steps { text-align:left; margin:16px 0 0; padding-left:20px; color:var(--muted); font-size:14px; }
+  .result { margin-top:12px; padding:14px; border-radius:14px; background:var(--sky); }
+  .result h2 { margin:0 0 6px; font-size:18px; }
 </style>
 </head>
 <body>
 <main class="card">
   <div class="brand">Kemistri Everyday</div>
 
+  <!-- Friend challenge: a playable Daily Molecule Board. -->
   <section id="challenge" class="hidden">
     <h1>You've been challenged! 🧪</h1>
     <p>Your friend scored</p>
     <div class="score" id="score">–</div>
-    <p><span id="where">on the Daily Molecule Board of</span> <strong id="date">–</strong>. Can you beat it?</p>
-    <p><span id="countLabel">Molecules found to beat:</span> <strong id="count">0</strong><br>
-      <small>Counts when the scores are equal.</small></p>
-    <p id="time" class="hidden">Time to beat: <strong id="timeValue">0:00</strong><br>
-      <small>If everything else is equal, the faster time wins.</small></p>
+    <p><span id="where">on the Daily Molecule Board of</span> <strong id="date">–</strong></p>
+    <p><span id="countLabel">Molecules found to beat:</span> <strong id="count">0</strong></p>
+    <p id="time" class="hidden">Time to beat: <strong id="timeValue">0:00</strong></p>
+
+    <div id="game">
+      <div class="hud">
+        <div class="stat"><b id="hudScore">0</b><span>Score</span></div>
+        <div class="stat"><b><span id="hudFound">0</span>/<span id="hudTarget">10</span></b><span>Found</span></div>
+        <div class="stat"><b id="hudMoves">20</b><span>Moves</span></div>
+      </div>
+      <div class="board" id="board" aria-label="Molecule board"></div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <button class="btn primary" id="discover" type="button">Discover</button>
+      <div class="controls">
+        <button class="btn secondary" id="clear" type="button">Clear</button>
+        <button class="btn secondary" id="hint" type="button">Hint</button>
+        <button class="btn secondary" id="shuffle" type="button">Shuffle</button>
+      </div>
+
+      <div class="result hidden" id="result">
+        <h2 id="resultTitle">Result</h2>
+        <p id="resultBody"></p>
+        <button class="btn secondary" id="copySummary" type="button">Copy my result</button>
+      </div>
+    </div>
+
+    <p style="margin-top:16px"><small>This is the same board your friend played. No install needed to try it.</small></p>
     <div class="code" id="code">EM000000-0-0</div>
     <p id="codeNote">Your challenge code</p>
 
@@ -52,11 +98,26 @@
     <button class="btn secondary" id="copy" type="button">Copy code</button>
 
     <ol class="steps">
-      <li>Install Kemistri Everyday if you don't have it yet (free).</li>
+      <li>Play the board above — it is the same puzzle your friend played.</li>
+      <li>Install Kemistri Everyday to keep your daily streak and join the leaderboard.</li>
       <li><span id="openStep">Tap <strong>Open in Kemistri Everyday</strong>, or open</span><span id="appStep" class="hidden">Open</span>
-          the app, tap <strong>Friend challenge</strong> on the home screen and enter the code.</li>
-      <li>Play the same puzzle and beat the score!</li>
+          the app and tap <strong>Friend challenge</strong> to enter the code.</li>
     </ol>
+  </section>
+
+  <!-- Science Uncovered challenges still hand off to the app. -->
+  <section id="science" class="hidden">
+    <h1>You've been challenged! 🔬</h1>
+    <p>Your friend scored</p>
+    <div class="score" id="sScore">–</div>
+    <p>in Science Uncovered with the mysteries of <strong id="sDate">–</strong>.</p>
+    <p>Solve the same three mysteries in the app to beat it.</p>
+    <div class="code" id="sCode">ES000000-0-0</div>
+    <a class="btn primary" id="sOpen" href="#">Open in Kemistri Everyday</a>
+    <a class="btn secondary" id="sStore"
+       href="https://play.google.com/store/apps/details?id=uk.edbetter.kemdaily">Get Kemistri Everyday on Google Play</a>
+    <button class="btn secondary" id="sCopy" type="button">Copy code</button>
+    <p><small>Science Uncovered challenges are played in the Android app.</small></p>
   </section>
 
   <section id="invalid" class="hidden">
@@ -66,18 +127,20 @@
        href="https://play.google.com/store/apps/details?id=uk.edbetter.kemdaily">Get Kemistri Everyday on Google Play</a>
   </section>
 </main>
+
+<script src="catalog.js"></script>
+<script src="engine.js"></script>
 <script>
   (function () {
     var STORE = "https://play.google.com/store/apps/details?id=uk.edbetter.kemdaily";
     var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
                   "August", "September", "October", "November", "December"];
-    // Limits as in the app: 20 moves on the board; three mysteries of at most 175 points.
+    // Score limits as enforced by firestore.rules and functions/index.js.
     var MODES = {
-      M: { maxScore: 2600, maxCount: 20, where: "on the Daily Molecule Board of", countLabel: "Molecules found to beat:" },
+      M: { maxScore: 3005, maxCount: 20, where: "on the Daily Molecule Board of", countLabel: "Molecules found to beat:" },
       S: { maxScore: 525, maxCount: 3, where: "in Science Uncovered with the mysteries of", countLabel: "Mysteries solved to beat:" }
     };
     var raw = new URLSearchParams(location.search).get("c") || "";
-    // E + mode (M board / S science) + date (yyMMdd, UTC) + score + count, then the optional play time in seconds.
     var m = raw.toUpperCase().replace(/\s+/g, "").match(/^E([MS])(\d{2})(\d{2})(\d{2})-(\d{1,4})-(\d{1,2})(?:-(\d{1,5}))?$/);
     var mode = m ? MODES[m[1]] : null;
     var year = m ? 2000 + parseInt(m[2], 10) : 0;
@@ -93,54 +156,205 @@
     }
     var seconds = m[7] ? parseInt(m[7], 10) : 0;
     var code = "E" + m[1] + m[2] + m[3] + m[4] + "-" + score + "-" + count + (seconds > 0 ? "-" + seconds : "");
+    var dateText = day + " " + MONTHS[month - 1] + " " + year;
+    var isoDate = year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    var intentUrl = "intent://challenge?c=" + code +
+      "#Intent;scheme=kemdaily;package=uk.edbetter.kemdaily;S.browser_fallback_url=" +
+      encodeURIComponent(STORE) + ";end";
+
+    function setMobileButtons(openId, storeId, openStepId, appStepId) {
+      var open = document.getElementById(openId);
+      var store = document.getElementById(storeId);
+      if (isAndroid) {
+        open.href = intentUrl;
+      } else {
+        open.classList.add("hidden");
+        store.className = "btn primary";
+        if (openStepId) { document.getElementById(openStepId).classList.add("hidden"); document.getElementById(appStepId).classList.remove("hidden"); }
+      }
+    }
+
+    function wireCopy(buttonId, boxId, noteId) {
+      var box = document.getElementById(boxId);
+      document.getElementById(buttonId).addEventListener("click", function () {
+        var btn = this;
+        var copied = function () { btn.textContent = "Copied!"; };
+        var manual = function () {
+          var range = document.createRange();
+          range.selectNodeContents(box);
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          if (noteId) document.getElementById(noteId).textContent = "Press and hold the code to copy it";
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.textContent).then(copied, manual);
+        } else {
+          manual();
+        }
+      });
+    }
+
+    if (m[1] === "S") {
+      document.getElementById("science").classList.remove("hidden");
+      document.getElementById("sScore").textContent = score;
+      document.getElementById("sDate").textContent = dateText;
+      if (seconds > 0) {
+        document.getElementById("sDate").textContent += " (" + Math.floor(seconds / 60) + ":" +
+          String(seconds % 60).padStart(2, "0") + " to beat)";
+      }
+      document.getElementById("sCode").textContent = code;
+      setMobileButtons("sOpen", "sStore", null, null);
+      wireCopy("sCopy", "sCode", null);
+      return;
+    }
+
+    document.getElementById("challenge").classList.remove("hidden");
     document.getElementById("where").textContent = mode.where;
     document.getElementById("countLabel").textContent = mode.countLabel;
     document.getElementById("count").textContent = count;
+    document.getElementById("score").textContent = score;
+    document.getElementById("date").textContent = dateText;
+    document.getElementById("code").textContent = code;
     if (seconds > 0) {
-      var ss = seconds % 60;
-      document.getElementById("timeValue").textContent =
-        Math.floor(seconds / 60) + ":" + (ss < 10 ? "0" : "") + ss;
+      document.getElementById("timeValue").textContent = Math.floor(seconds / 60) + ":" +
+        String(seconds % 60).padStart(2, "0");
       document.getElementById("time").classList.remove("hidden");
     }
-    document.getElementById("challenge").classList.remove("hidden");
-    document.getElementById("score").textContent = score;
-    document.getElementById("date").textContent = day + " " + MONTHS[month - 1] + " " + year;
-    document.getElementById("code").textContent = code;
+    setMobileButtons("open", "store", "openStep", "appStep");
+    wireCopy("copy", "code", "codeNote");
 
-    var isAndroid = /Android/i.test(navigator.userAgent);
-    var open = document.getElementById("open");
-    if (isAndroid) {
-      // Opens the app if installed; otherwise Chrome falls back to the Play Store.
-      open.href = "intent://challenge?c=" + code +
-        "#Intent;scheme=kemdaily;package=uk.edbetter.kemdaily;S.browser_fallback_url=" +
-        encodeURIComponent(STORE) + ";end";
-    } else {
-      // Friend challenges are in the Android app for now: make the store the main button.
-      open.classList.add("hidden");
-      document.getElementById("store").className = "btn primary";
-      document.getElementById("openStep").classList.add("hidden");
-      document.getElementById("appStep").classList.remove("hidden");
+    // ---- Playable board -------------------------------------------------------------------
+    var game;
+    try {
+      game = new KemEngine.Game(isoDate);
+    } catch (err) {
+      document.getElementById("game").classList.add("hidden");
+      console.error(err);
+      return;
+    }
+    var timerStarted = false;
+    var hinted = {};
+    var boardEl = document.getElementById("board");
+    var msgEl = document.getElementById("msg");
+
+    var ATOM_COLORS = { H: "#eaf6ff", O: "#ffe3e8", C: "#e7f7ee", N: "#e8ecff", Na: "#fff1d6",
+      Cl: "#e6f7f2", K: "#ffeee2", S: "#fff8d8", Ca: "#f0e8ff", Mg: "#e6f0ff", Li: "#ffe6f4", F: "#e9fff4" };
+
+    function symbolOf(tile) {
+      if (tile.special === "MYSTERY" && !tile.revealed) return "?";
+      return tile.symbol;
     }
 
-    var codeBox = document.getElementById("code");
-    document.getElementById("copy").addEventListener("click", function () {
-      var btn = this;
-      var copied = function () { btn.textContent = "Copied!"; };
-      // Without clipboard access, select the code so it can be copied by hand.
-      var manual = function () {
-        var range = document.createRange();
-        range.selectNodeContents(codeBox);
-        var selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        document.getElementById("codeNote").textContent = "Press and hold the code to copy it";
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(copied, manual);
-      } else {
-        manual();
+    function render() {
+      boardEl.innerHTML = "";
+      for (var i = 0; i < game.board.length; i++) {
+        var tile = game.board[i];
+        var el = document.createElement("button");
+        el.type = "button";
+        el.className = "tile";
+        el.dataset.index = String(i);
+        var label = symbolOf(tile);
+        el.textContent = label;
+        el.setAttribute("aria-label", label + " (" + Math.floor(i / 5) + "," + (i % 5) + ")");
+        if (tile.special === "GOLDEN") el.classList.add("golden");
+        if (tile.special === "MYSTERY" && !tile.revealed) el.classList.add("mystery");
+        if (tile.special === "CATALYST" || tile.special === "NOBLE" || tile.special === "LOCKED") el.classList.add("special");
+        if (tile.special === "LOCKED") { el.textContent = "🔒"; }
+        if (tile.special === "CATALYST") { el.textContent = "Pt"; }
+        if (hinted[i]) el.classList.add("hinted");
+        if (!el.classList.contains("golden") && ATOM_COLORS[tile.symbol]) el.style.background = ATOM_COLORS[tile.symbol];
+        var order = game.selection.findIndex(function (c) { return c.index === i; });
+        if (order >= 0) {
+          el.classList.add("selected");
+          var num = document.createElement("span");
+          num.className = "num"; num.textContent = String(order + 1);
+          el.appendChild(num);
+        }
+        var tag = specialTag(tile);
+        if (tag) { var t = document.createElement("span"); t.className = "tag"; t.textContent = tag; el.appendChild(t); }
+        el.addEventListener("click", function (ev) {
+          var idx = parseInt(ev.currentTarget.dataset.index, 10);
+          if (!timerStarted) { timerStarted = true; game.startedAt = Date.now(); }
+          game.click(idx);
+          render();
+        });
+        boardEl.appendChild(el);
       }
+      document.getElementById("hudScore").textContent = String(game.score);
+      document.getElementById("hudFound").textContent = String(game.unique.size);
+      document.getElementById("hudTarget").textContent = String(game.missionTarget);
+      document.getElementById("hudMoves").textContent = String(game.moves);
+      msgEl.textContent = messageText(game.message);
+      if (game.finished) showResult();
+    }
+
+    function specialTag(tile) {
+      if (tile.special === "LOCKED") return "open: " + (tile.unlockBy ? (KemEngine.catalog().byId.get(tile.unlockBy) || {}).formula : "?");
+      if (tile.special === "CHAIN") return "H₂";
+      if (tile.special === "GOLDEN") return "×2";
+      return "";
+    }
+
+    function messageText(msg) {
+      if (!msg) return "";
+      if (msg.indexOf("noble:") === 0) return "Noble gases don't bond — try another path.";
+      if (msg.indexOf("Locked until") === 0) return msg;
+      return msg;
+    }
+
+    function showResult() {
+      var result = document.getElementById("result");
+      var out = game.outcome(score, count, seconds);
+      var title, body;
+      if (out === "BEATEN") {
+        title = "You beat your friend! 🎉";
+      } else if (out === "TIED") {
+        title = "It's a tie! 🤝";
+      } else {
+        title = "So close — not quite.";
+      }
+      body = "You scored " + game.score + " and found " + game.unique.size + " molecules. " +
+        "Your friend scored " + score + ".";
+      document.getElementById("resultTitle").textContent = title;
+      document.getElementById("resultBody").textContent = body;
+      result.classList.remove("hidden");
+    }
+
+    function summaryText() {
+      var squares = game.history.map(function (_, i) {
+        return game.history.indexOf(game.history[i]) === i ? "🟩" : "🟦";
+      }).join("") + "⬜".repeat(Math.max(0, game.moves));
+      var lines = [];
+      for (var i = 0; i < squares.length; i += 20) lines.push(squares.slice(i, i + 20));
+      return "🧪 Kemistri Everyday · " + dateText + "\n" + lines.join("\n") + "\n" +
+        game.unique.size + "/" + game.missionTarget + " found · " + game.score + " pts";
+    }
+
+    document.getElementById("discover").addEventListener("click", function () {
+      if (!timerStarted) { timerStarted = true; game.startedAt = Date.now(); }
+      game.submit();
+      hinted = {};
+      render();
     });
+    document.getElementById("clear").addEventListener("click", function () { game.clear(); render(); });
+    document.getElementById("hint").addEventListener("click", function () {
+      var path = game.hint();
+      hinted = {};
+      for (var i = 0; i < path.length; i++) hinted[path[i]] = true;
+      render();
+    });
+    document.getElementById("shuffle").addEventListener("click", function () { game.shuffle(); hinted = {}; render(); });
+    document.getElementById("copySummary").addEventListener("click", function () {
+      var btn = this;
+      var text = summaryText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { btn.textContent = "Copied!"; });
+      } else { btn.textContent = text; }
+    });
+
+    render();
   })();
 </script>
 </body>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Science Uncovered: combo chip and the lab assistant's jokes. -->
+<resources>
+    <string name="fun_combo">कॉम्बो ×%1$d 🔥</string>
+    <string name="fun_correct_1">बढ़िया! यह अक्षर सामने ही छिपा था 🔍</string>
+    <string name="fun_correct_2">जुड़ गया! ⚗️</string>
+    <string name="fun_correct_3">आज आपका दिमाग़ तेज़ चल रहा है 🔥</string>
+    <string name="fun_correct_4">लैब कोट: पूरी तरह कमाया 🥼</string>
+    <string name="fun_correct_5">लगभग यूरेका! चलते रहिए 💡</string>
+    <string name="fun_wrong_1">ओह, वह अक्षर तो भाप बनकर उड़ गया 💨</string>
+    <string name="fun_wrong_2">लैब का चूहा सिर हिला रहा है 🐭</string>
+    <string name="fun_wrong_3">पूरा नहीं। विज्ञान का मतलब है फिर से कोशिश करना! 🧪</string>
+    <string name="fun_wrong_4">वह तो फुस्स हो गया 🫧</string>
+    <string name="fun_wrong_5">बड़े वैज्ञानिक भी कभी-कभी बीकर फोड़ देते हैं 💥</string>
+    <string name="fun_wrong_6">माइक्रोस्कोप को वहाँ कुछ नहीं दिखा 🔬</string>
+    <string name="fun_last_life">आख़िरी दिल! हाथ स्थिर रखें, वैज्ञानिक 😬</string>
+    <string name="fun_solved_1">पहेली हल! 🎉</string>
+    <string name="fun_solved_2">केस बंद, वैज्ञानिक जासूस 🕵️</string>
+    <string name="fun_solved_3">धमाका! ज्ञान हासिल 💥</string>
+    <string name="fun_solved_4">आपके न्यूरॉन्स एक नाश्ते के हक़दार हैं 🍪</string>
+    <string name="fun_solved_5">किताबी हल! 📚</string>
+    <string name="fun_perfect">बेदाग़! एक भी ग़लत अक्षर नहीं 🌟</string>
+    <string name="fun_clue_1">एक सुराग! कहानी दिलचस्प हो रही है 🧐</string>
+    <string name="fun_clue_2">ताज़ा सुराग, सीधे लैब से 📜</string>
+    <string name="fun_skip_1">छोड़ दिया! पहेली बच निकली… अभी के लिए 🏃</string>
+    <string name="fun_skip_2">सोची-समझी वापसी 🏳️</string>
+    <string name="fun_run_over_1">राउंड पूरा! आपकी लैब को आप पर गर्व है 🧑‍🔬</string>
+    <string name="fun_run_over_2">प्रयोग पूरा। नतीजा: शानदार! 📈</string>
+    <!-- Molecule Board -->
+    <string name="fun_board_new_1">ताज़ा अणु, सीधे बोर्ड से! 🧪</string>
+    <string name="fun_board_new_2">परमाणुओं ने हाँ कह दी! 💍</string>
+    <string name="fun_board_new_3">आपकी आवर्त सारणी को आप पर गर्व है 📋</string>
+    <string name="fun_board_new_4">केमिस्ट्री लेवल: बढ़ रहा है 📈</string>
+    <string name="fun_board_new_5">यह बंधन चट्टान जैसा मज़बूत है 🪨</string>
+    <string name="fun_board_repeat_1">देजा वू! यह आप पहले बना चुके हैं 🔁</string>
+    <string name="fun_board_repeat_2">पुराना पसंदीदा, अब भी मज़ेदार 🍪</string>
+    <string name="fun_board_repeat_3">वही अणु, नई यादें 📸</string>
+    <string name="fun_board_miss_1">ये परमाणु आपस में बात नहीं करते 🙅</string>
+    <string name="fun_board_miss_2">इन परमाणुओं ने एक-दूसरे को ठुकरा दिया 💔</string>
+    <string name="fun_board_miss_3">प्रकृति ने इसे (अभी तक) मंज़ूरी नहीं दी 📝</string>
+    <string name="fun_board_miss_4">रचनात्मक! पर लैब में इसका कोई रिकॉर्ड नहीं 🤔</string>
+    <string name="fun_board_mission_1">मिशन पूरा! लैब में पार्टी चल रही है 🎉</string>
+    <string name="fun_board_mission_2">दस नए पदार्थ! अख़बार वालों को बुलाइए 📰</string>
+    <string name="fun_board_end_great_1">क्या बोर्ड था! परमाणु कई दिनों तक इसकी बात करेंगे 🏆</string>
+    <string name="fun_board_end_great_2">शानदार खोज! झुककर सलाम लीजिए 🙇</string>
+    <string name="fun_board_end_1">अच्छी खोज! परमाणु कल आपका इंतज़ार करेंगे ⚛️</string>
+    <string name="fun_board_end_2">हर रसायनज्ञ कहीं से शुरू करता है। कल का बोर्ड आपका है 💪</string>
+</resources>

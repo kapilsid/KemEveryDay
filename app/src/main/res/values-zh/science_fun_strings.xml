@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Science Uncovered: combo chip and the lab assistant's jokes. -->
+<resources>
+    <string name="fun_combo">连击 ×%1$d 🔥</string>
+    <string name="fun_correct_1">漂亮！这个字母就藏在眼前 🔍</string>
+    <string name="fun_correct_2">成键！⚗️</string>
+    <string name="fun_correct_3">你今天的大脑火力全开 🔥</string>
+    <string name="fun_correct_4">实验服：实至名归 🥼</string>
+    <string name="fun_correct_5">差点就“尤里卡”了！继续 💡</string>
+    <string name="fun_wrong_1">哎呀，这个字母刚刚蒸发了 💨</string>
+    <string name="fun_wrong_2">实验室的小白鼠在摇头 🐭</string>
+    <string name="fun_wrong_3">差一点。科学就是不断再试一次！🧪</string>
+    <string name="fun_wrong_4">这个没反应 🫧</string>
+    <string name="fun_wrong_5">伟大的科学家有时也会炸掉烧杯 💥</string>
+    <string name="fun_wrong_6">显微镜在那里什么也没看到 🔬</string>
+    <string name="fun_last_life">最后一颗心！稳住，科学家 😬</string>
+    <string name="fun_solved_1">谜题破解！🎉</string>
+    <string name="fun_solved_2">结案了，科学侦探 🕵️</string>
+    <string name="fun_solved_3">砰！知识到手 💥</string>
+    <string name="fun_solved_4">你的神经元值得一份零食 🍪</string>
+    <string name="fun_solved_5">教科书式解题！📚</string>
+    <string name="fun_perfect">完美！一个错字母都没有 🌟</string>
+    <string name="fun_clue_1">线索来了！剧情越来越精彩 🧐</string>
+    <string name="fun_clue_2">新鲜线索，刚从实验室出炉 📜</string>
+    <string name="fun_skip_1">跳过！谜题暂时逃走了 🏃</string>
+    <string name="fun_skip_2">战术撤退 🏳️</string>
+    <string name="fun_run_over_1">本轮完成！你的实验室为你骄傲 🧑‍🔬</string>
+    <string name="fun_run_over_2">实验结束。结果：令人惊叹！📈</string>
+    <!-- Molecule Board -->
+    <string name="fun_board_new_1">新鲜分子，刚从棋盘出炉！🧪</string>
+    <string name="fun_board_new_2">原子们答应了！💍</string>
+    <string name="fun_board_new_3">你的元素周期表为你骄傲 📋</string>
+    <string name="fun_board_new_4">化学等级：上升中 📈</string>
+    <string name="fun_board_new_5">这个化学键稳如磐石 🪨</string>
+    <string name="fun_board_repeat_1">似曾相识！你之前做过这个 🔁</string>
+    <string name="fun_board_repeat_2">老朋友，味道依旧 🍪</string>
+    <string name="fun_board_repeat_3">同样的分子，新的回忆 📸</string>
+    <string name="fun_board_miss_1">这些原子互不搭理 🙅</string>
+    <string name="fun_board_miss_2">这些原子互相看不上 💔</string>
+    <string name="fun_board_miss_3">大自然（还）没批准这个 📝</string>
+    <string name="fun_board_miss_4">很有创意！但实验室没有它的记录 🤔</string>
+    <string name="fun_board_mission_1">任务完成！实验室开派对啦 🎉</string>
+    <string name="fun_board_mission_2">十种新物质！快叫记者来 📰</string>
+    <string name="fun_board_end_great_1">好精彩的棋盘！原子们会念叨好几天 🏆</string>
+    <string name="fun_board_end_great_2">传奇寻宝！请鞠躬谢幕 🙇</string>
+    <string name="fun_board_end_1">找得不错！原子们明天还在等你 ⚛️</string>
+    <string name="fun_board_end_2">每位化学家都是从头开始的。明天的棋盘属于你 💪</string>
+</resources>

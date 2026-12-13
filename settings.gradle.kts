@@ -23,3 +23,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "KemistriEveryday"
 include(":app")
+include(":baselineprofile")

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Science Uncovered: combo chip and the lab assistant's jokes. -->
+<resources>
+    <string name="fun_combo">Combo ×%1$d 🔥</string>
+    <string name="fun_correct_1">¡Bien! Esa letra estaba a la vista 🔍</string>
+    <string name="fun_correct_2">¡Enlazada! ⚗️</string>
+    <string name="fun_correct_3">Tu cerebro va a toda máquina hoy 🔥</string>
+    <string name="fun_correct_4">Bata de laboratorio: bien ganada 🥼</string>
+    <string name="fun_correct_5">¡Casi eureka! Sigue así 💡</string>
+    <string name="fun_wrong_1">Uy, esa letra se acaba de evaporar 💨</string>
+    <string name="fun_wrong_2">El ratón del laboratorio niega con la cabeza 🐭</string>
+    <string name="fun_wrong_3">Casi. ¡La ciencia es sobre todo volver a intentarlo! 🧪</string>
+    <string name="fun_wrong_4">Esa se quedó en nada 🫧</string>
+    <string name="fun_wrong_5">Hasta los grandes científicos revientan un vaso de precipitados a veces 💥</string>
+    <string name="fun_wrong_6">El microscopio no vio nada ahí 🔬</string>
+    <string name="fun_last_life">¡Último corazón! Pulso firme, científico 😬</string>
+    <string name="fun_solved_1">¡Misterio resuelto! 🎉</string>
+    <string name="fun_solved_2">Caso cerrado, detective científico 🕵️</string>
+    <string name="fun_solved_3">¡Bum! Conocimiento conseguido 💥</string>
+    <string name="fun_solved_4">Tus neuronas se merecen un tentempié 🍪</string>
+    <string name="fun_solved_5">¡De libro! 📚</string>
+    <string name="fun_perfect">¡Impecable! Ni una letra equivocada 🌟</string>
+    <string name="fun_clue_1">¡Una pista! La cosa se pone interesante 🧐</string>
+    <string name="fun_clue_2">Pista recién salida del laboratorio 📜</string>
+    <string name="fun_skip_1">¡Saltado! El misterio se escapa… por ahora 🏃</string>
+    <string name="fun_skip_2">Retirada táctica 🏳️</string>
+    <string name="fun_run_over_1">¡Partida completa! Tu laboratorio está orgulloso 🧑‍🔬</string>
+    <string name="fun_run_over_2">Experimento terminado. Resultado: ¡impresionante! 📈</string>
+    <!-- Molecule Board -->
+    <string name="fun_board_new_1">¡Molécula recién salida del tablero! 🧪</string>
+    <string name="fun_board_new_2">¡Los átomos dijeron que sí! 💍</string>
+    <string name="fun_board_new_3">Tu tabla periódica está orgullosa de ti 📋</string>
+    <string name="fun_board_new_4">Nivel de química: subiendo 📈</string>
+    <string name="fun_board_new_5">Ese enlace es sólido como una roca 🪨</string>
+    <string name="fun_board_repeat_1">¡Déjà vu! Ya habías hecho esta 🔁</string>
+    <string name="fun_board_repeat_2">Una vieja favorita, igual de rica 🍪</string>
+    <string name="fun_board_repeat_3">Misma molécula, nuevos recuerdos 📸</string>
+    <string name="fun_board_miss_1">Esos átomos no se hablan 🙅</string>
+    <string name="fun_board_miss_2">Esos átomos deslizaron a la izquierda 💔</string>
+    <string name="fun_board_miss_3">La naturaleza no ha aprobado eso (todavía) 📝</string>
+    <string name="fun_board_miss_4">¡Creativo! Pero el laboratorio no tiene registro de eso 🤔</string>
+    <string name="fun_board_mission_1">¡Misión cumplida! El laboratorio está de fiesta 🎉</string>
+    <string name="fun_board_mission_2">¡Diez sustancias nuevas! Que llamen a los periódicos 📰</string>
+    <string name="fun_board_end_great_1">¡Qué tablero! Los átomos hablarán de esto durante días 🏆</string>
+    <string name="fun_board_end_great_2">¡Búsqueda legendaria! Haz una reverencia 🙇</string>
+    <string name="fun_board_end_1">¡Buena búsqueda! Los átomos te esperan mañana ⚛️</string>
+    <string name="fun_board_end_2">Todo químico empieza por algo. El tablero de mañana es tuyo 💪</string>
+</resources>

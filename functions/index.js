@@ -10,6 +10,10 @@ setGlobalOptions({ region: "europe-west2", maxInstances: 10 });
 
 const db = getFirestore();
 
+// Most a themed board adds on top of its discoveries: two golden doubles (2 × 130), detective +25,
+// reaction +50, chain reaction up to 6 × 5, combustion +40.
+const TWIST_BONUS = 405;
+
 // Optional (Blaze plan): server-side submission that marks Daily Champions scores as verified.
 // Limits mirror ChampionLimits in the app and firestore.rules.
 exports.submitDailyChampions = onCall({ enforceAppCheck: false }, async (request) => {
@@ -24,7 +28,7 @@ exports.submitDailyChampions = onCall({ enforceAppCheck: false }, async (request
   }
   const isCount = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
   if (!isCount(uniqueDiscoveries, 20) || !isCount(mysteriesSolved, 3) ||
-      !isCount(moleculeScore, uniqueDiscoveries === 0 ? 0 : uniqueDiscoveries * 130 + (20 - uniqueDiscoveries) * 30) ||
+      !isCount(moleculeScore, uniqueDiscoveries === 0 ? 0 : uniqueDiscoveries * 130 + (20 - uniqueDiscoveries) * 30 + TWIST_BONUS) ||
       !isCount(scienceScore, mysteriesSolved * 175) ||
       !Number.isInteger(contentVersion) || contentVersion < 1) {
     throw new HttpsError("invalid-argument", "The score is outside the valid range.");

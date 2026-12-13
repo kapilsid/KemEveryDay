@@ -2,6 +2,8 @@ package uk.edbetter.kemdaily.data
 
 import android.content.Context
 import uk.edbetter.kemdaily.core.game.AtomTile
+import uk.edbetter.kemdaily.core.game.TileSpecial
+import uk.edbetter.kemdaily.core.game.WeeklyGoal
 import uk.edbetter.kemdaily.core.game.Cell
 import uk.edbetter.kemdaily.core.game.ChallengeCode
 import uk.edbetter.kemdaily.core.game.DailyHistory
@@ -159,7 +161,7 @@ class LocalRepository(context: Context) {
         val encoded = listOf(
             state.mode.name,
             state.seed.toString(),
-            state.board.joinToString(",") { "${it.id}:${it.symbol}" },
+            state.board.joinToString(",", transform = ::encodeTile),
             state.selection.joinToString(",") { it.index.toString() },
             state.movesRemaining.toString(),
             state.score.toString(),
@@ -171,16 +173,14 @@ class LocalRepository(context: Context) {
             state.shufflesUsed.toString(),
             state.hintsUsed.toString(),
             state.elapsedMillis.toString(),
+            state.burnUsed.toString(),
         ).joinToString(";")
         prefs.edit().putString("active_${state.mode.name}", encoded).apply()
     }
 
     fun loadGame(mode: GameMode): GameState? = runCatching {
         val parts = prefs.getString("active_${mode.name}", null)!!.split(';')
-        val board = parts[2].split(',').map { encoded ->
-            val separator = encoded.indexOf(':')
-            AtomTile(encoded.substring(0, separator).toLong(), encoded.substring(separator + 1))
-        }
+        val board = parts[2].split(',').map(::decodeTile)
         GameState(
             mode = GameMode.valueOf(parts[0]),
             seed = parts[1].toLong(),
@@ -196,8 +196,142 @@ class LocalRepository(context: Context) {
             shufflesUsed = parts.getOrNull(11)?.toIntOrNull() ?: 0,
             hintsUsed = parts.getOrNull(12)?.toIntOrNull() ?: 0,
             elapsedMillis = parts.getOrNull(13)?.toLongOrNull() ?: 0L,
+            burnUsed = parts.getOrNull(14)?.toBoolean() ?: false,
         )
     }.getOrNull()
+
+    /** "12:O", plus ":G" golden, ":C" catalyst, ":M0"/":M1" hidden/revealed mystery, ":L<substance id>" locked. */
+    private fun encodeTile(tile: AtomTile): String = "${tile.id}:${tile.symbol}" + when (tile.special) {
+        null -> ""
+        TileSpecial.GOLDEN -> ":G"
+        TileSpecial.CATALYST -> ":C"
+        TileSpecial.MYSTERY -> if (tile.revealed) ":M1" else ":M0"
+        TileSpecial.LOCKED -> ":L${tile.unlockBy.orEmpty()}"
+        TileSpecial.CHAIN -> ":X"
+        TileSpecial.NOBLE -> ":N"
+    }
+
+    /** Also reads the "12:O" tiles of saves made before special tiles existed. */
+    private fun decodeTile(encoded: String): AtomTile {
+        val fields = encoded.split(':')
+        val tile = AtomTile(fields[0].toLong(), fields[1])
+        val special = fields.getOrNull(2) ?: return tile
+        return when {
+            special == "G" -> tile.copy(special = TileSpecial.GOLDEN)
+            special == "C" -> tile.copy(special = TileSpecial.CATALYST)
+            special == "X" -> tile.copy(special = TileSpecial.CHAIN)
+            special == "N" -> tile.copy(special = TileSpecial.NOBLE)
+            special.startsWith("M") -> tile.copy(special = TileSpecial.MYSTERY, revealed = special == "M1")
+            special.startsWith("L") -> tile.copy(special = TileSpecial.LOCKED, unlockBy = special.drop(1))
+            else -> tile
+        }
+    }
+
+    /** Every substance id ever discovered, in any mode: the Discovery Book. */
+    fun discoveryBook(): Set<String> = prefs.getString("book_v1", null)?.split(',')?.filter(String::isNotEmpty)?.toSet().orEmpty()
+
+    /** Adds [id] to the book; returns true when it was not there before. */
+    fun addToBook(id: String): Boolean {
+        val book = discoveryBook()
+        if (id in book) return false
+        prefs.edit().putString("book_v1", (book + id).joinToString(",")).apply()
+        return true
+    }
+
+    /** Element symbols collected as reward cards. */
+    fun elementCards(): Set<String> = prefs.getString("element_cards_v1", null)?.split(',')?.filter(String::isNotEmpty)?.toSet().orEmpty()
+
+    /** Board dates that already gave a card, so each Daily board gives at most one. */
+    private fun cardDates(): Set<String> = prefs.getString("card_dates_v1", null)?.split(',')?.filter(String::isNotEmpty)?.toSet().orEmpty()
+
+    /** Gives a new card for [date] if that board has not given one; returns the symbol, or null. */
+    fun awardElementCard(date: LocalDate, choose: (Set<String>) -> String?): String? {
+        if (date.toString() in cardDates()) return null
+        val symbol = choose(elementCards()) ?: return null
+        prefs.edit()
+            .putString("element_cards_v1", (elementCards() + symbol).joinToString(","))
+            .putString("card_dates_v1", (cardDates() + date.toString()).joinToString(","))
+            .apply()
+        return symbol
+    }
+
+    /** Seeds of boards finished with every move a new discovery; a set, so a board counts once. */
+    fun perfectBoards(): Set<String> = prefs.getString("perfect_boards_v1", null)?.split(',')?.filter(String::isNotEmpty)?.toSet().orEmpty()
+
+    fun addPerfectBoard(seed: Long) {
+        prefs.edit().putString("perfect_boards_v1", (perfectBoards() + seed.toString()).joinToString(",")).apply()
+    }
+
+    private fun stringSet(key: String): Set<String> = prefs.getString(key, null)?.split(',')?.filter(String::isNotEmpty)?.toSet().orEmpty()
+    private fun addTo(key: String, value: String): Boolean {
+        val set = stringSet(key)
+        if (value in set) return false
+        prefs.edit().putString(key, (set + value).joinToString(",")).apply()
+        return true
+    }
+
+    /** Connection Friday answers: the date answered, and the ids of connections answered correctly. */
+    fun connectionAnswered(date: LocalDate): Boolean = date.toString() in stringSet("connection_dates_v1")
+    fun connectionsCorrect(): Set<String> = stringSet("connections_v1")
+    fun answerConnection(date: LocalDate, id: String, correct: Boolean) {
+        addTo("connection_dates_v1", date.toString())
+        if (correct) addTo("connections_v1", id)
+    }
+
+    /** Dates on which all three mysteries were solved without losing a life. */
+    fun perfectInvestigations(): Set<String> = stringSet("perfect_investigations_v1")
+    fun addPerfectInvestigation(date: LocalDate): Boolean = addTo("perfect_investigations_v1", date.toString())
+
+    /** Sundays whose secret mystery has been solved. */
+    fun secretSolved(date: LocalDate): Boolean = date.toString() in stringSet("secret_dates_v1")
+    fun markSecretSolved(date: LocalDate) { addTo("secret_dates_v1", date.toString()) }
+
+    /** Science Uncovered mysteries the player has solved at least once: their Science Museum. */
+    fun solvedMysteries(): Set<String> = prefs.getString("museum_v1", null)?.split(',')?.filter(String::isNotEmpty)?.toSet().orEmpty()
+
+    /** Returns true when [id] is a new exhibit. */
+    fun addSolvedMystery(id: String): Boolean {
+        val solved = solvedMysteries()
+        if (id in solved) return false
+        prefs.edit().putString("museum_v1", (solved + id).joinToString(",")).apply()
+        return true
+    }
+
+    /** Mystery elements the player has named correctly. */
+    var elementsIdentified: Int
+        get() = prefs.getInt("elements_identified_v1", 0)
+        set(value) { prefs.edit().putInt("elements_identified_v1", value).apply() }
+
+    /** Ids of reactions the player has completed at least once. */
+    fun reactionsSeen(): Set<String> = prefs.getString("reactions_v1", null)?.split(',')?.filter(String::isNotEmpty)?.toSet().orEmpty()
+
+    /** Returns true when [id] is a reaction the player had not seen before. */
+    fun addReaction(id: String): Boolean {
+        val seen = reactionsSeen()
+        if (id in seen) return false
+        prefs.edit().putString("reactions_v1", (seen + id).joinToString(",")).apply()
+        return true
+    }
+
+    /** Substances found on Daily boards in the UTC week starting [weekStart]. */
+    fun weeklyFinds(weekStart: LocalDate): Set<String> =
+        prefs.getString("week_finds_v1_$weekStart", null)?.split(',')?.filter(String::isNotEmpty)?.toSet().orEmpty()
+
+    fun addWeeklyFind(weekStart: LocalDate, id: String) {
+        val finds = weeklyFinds(weekStart)
+        if (id !in finds) prefs.edit().putString("week_finds_v1_$weekStart", (finds + id).joinToString(",")).apply()
+    }
+
+    /** Weeks whose goal was completed. */
+    fun completedWeeks(): Int = prefs.all.keys
+        .filter { it.startsWith("week_finds_v1_") }
+        .mapNotNull { runCatching { LocalDate.parse(it.removePrefix("week_finds_v1_")) }.getOrNull() }
+        .count { week -> WeeklyGoal.forWeek(week).isComplete(weeklyFinds(week)) }
+
+    /** The day's twist introduction is shown once per board date. */
+    fun twistIntroSeen(date: LocalDate): Boolean = prefs.getString("twist_intro_seen", null) == date.toString()
+
+    fun markTwistIntroSeen(date: LocalDate) { prefs.edit().putString("twist_intro_seen", date.toString()).apply() }
 
     fun clearGame(mode: GameMode) { prefs.edit().remove("active_${mode.name}").apply() }
 
@@ -366,9 +500,16 @@ class LocalRepository(context: Context) {
     var vibrationEnabled: Boolean
         get() = prefs.getBoolean("vibration", true)
         set(value) { prefs.edit().putBoolean("vibration", value).apply() }
+    /** Whether Mendeleev's first-launch intro has been watched or skipped. */
+    var introSeen: Boolean
+        get() = prefs.getBoolean("intro_seen_v1", false)
+        set(value) { prefs.edit().putBoolean("intro_seen_v1", value).apply() }
     var reducedMotion: Boolean
         get() = prefs.getBoolean("reduced_motion", false)
         set(value) { prefs.edit().putBoolean("reduced_motion", value).apply() }
+    var dailyReminderEnabled: Boolean
+        get() = prefs.getBoolean("daily_reminder", false)
+        set(value) { prefs.edit().putBoolean("daily_reminder", value).apply() }
     var languageTag: String
         get() = prefs.getString("language_tag", "system") ?: "system"
         set(value) { prefs.edit().putString("language_tag", value).apply() }

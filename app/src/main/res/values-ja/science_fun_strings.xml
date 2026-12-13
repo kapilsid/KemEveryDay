@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Science Uncovered: combo chip and the lab assistant's jokes. -->
+<resources>
+    <string name="fun_combo">コンボ ×%1$d 🔥</string>
+    <string name="fun_correct_1">ナイス！その文字は目の前に隠れていた 🔍</string>
+    <string name="fun_correct_2">結合成功！⚗️</string>
+    <string name="fun_correct_3">今日は頭が冴えてる 🔥</string>
+    <string name="fun_correct_4">白衣、しっかり似合ってます 🥼</string>
+    <string name="fun_correct_5">ほぼエウレカ！その調子 💡</string>
+    <string name="fun_wrong_1">おっと、その文字は蒸発しちゃった 💨</string>
+    <string name="fun_wrong_2">実験室のネズミが首を横に振ってる 🐭</string>
+    <string name="fun_wrong_3">惜しい。科学はやり直しの連続！🧪</string>
+    <string name="fun_wrong_4">それは不発でした 🫧</string>
+    <string name="fun_wrong_5">偉大な科学者だってビーカーを割ることはある 💥</string>
+    <string name="fun_wrong_6">顕微鏡には何も見えなかった 🔬</string>
+    <string name="fun_last_life">最後のハート！落ち着いていこう 😬</string>
+    <string name="fun_solved_1">なぞ解明！🎉</string>
+    <string name="fun_solved_2">事件解決、科学探偵さん 🕵️</string>
+    <string name="fun_solved_3">ドカン！知識ゲット 💥</string>
+    <string name="fun_solved_4">脳にごほうびのおやつを 🍪</string>
+    <string name="fun_solved_5">教科書どおりの解決！📚</string>
+    <string name="fun_perfect">パーフェクト！間違いゼロ 🌟</string>
+    <string name="fun_clue_1">ヒント登場！話が面白くなってきた 🧐</string>
+    <string name="fun_clue_2">実験室から届いたばかりのヒント 📜</string>
+    <string name="fun_skip_1">スキップ！なぞは逃げた…今のところは 🏃</string>
+    <string name="fun_skip_2">作戦的撤退 🏳️</string>
+    <string name="fun_run_over_1">ラン完了！実験室のみんなも誇らしい 🧑‍🔬</string>
+    <string name="fun_run_over_2">実験終了。結果：すばらしい！📈</string>
+    <!-- Molecule Board -->
+    <string name="fun_board_new_1">できたての分子、ボードから直送！🧪</string>
+    <string name="fun_board_new_2">原子たちがOKしてくれた！💍</string>
+    <string name="fun_board_new_3">周期表もあなたを誇りに思ってる 📋</string>
+    <string name="fun_board_new_4">化学レベル：上昇中 📈</string>
+    <string name="fun_board_new_5">その結合は岩のようにがっちり 🪨</string>
+    <string name="fun_board_repeat_1">デジャヴ！これは前にも作ったね 🔁</string>
+    <string name="fun_board_repeat_2">おなじみの味、やっぱりおいしい 🍪</string>
+    <string name="fun_board_repeat_3">同じ分子、新しい思い出 📸</string>
+    <string name="fun_board_miss_1">その原子たちは口をきいてくれない 🙅</string>
+    <string name="fun_board_miss_2">その原子たちはお互いにNGだった 💔</string>
+    <string name="fun_board_miss_3">自然界は（まだ）それを認めていない 📝</string>
+    <string name="fun_board_miss_4">独創的！でも実験室に記録がない 🤔</string>
+    <string name="fun_board_mission_1">ミッション達成！実験室はパーティー中 🎉</string>
+    <string name="fun_board_mission_2">新しい物質が10個！新聞社を呼んで 📰</string>
+    <string name="fun_board_end_great_1">すごいボード！原子たちは何日もこの話をするよ 🏆</string>
+    <string name="fun_board_end_great_2">伝説のハント！拍手をどうぞ 🙇</string>
+    <string name="fun_board_end_1">いいハントでした！原子たちは明日も待ってる ⚛️</string>
+    <string name="fun_board_end_2">どんな化学者も最初の一歩から。明日のボードはあなたのもの 💪</string>
+</resources>

@@ -48,6 +48,9 @@ object SubstanceCatalog {
     val all: List<Substance> = starter + ExpandedSubstanceCatalog.all
 
     private val byComposition = all.groupBy { it.composition.key }
+    private val byIdMap = all.associateBy { it.id }
+
+    fun byId(id: String): Substance? = byIdMap[id]
 
     fun recognize(symbols: List<String>): Recognition = recognize(Composition.fromSymbols(symbols))
 

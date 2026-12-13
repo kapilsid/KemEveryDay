@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Science Uncovered: combo chip and the lab assistant's jokes. -->
+<resources>
+    <string name="fun_combo">Kombo ×%1$d 🔥</string>
+    <string name="fun_correct_1">Mantap! Huruf itu bersembunyi di depan mata 🔍</string>
+    <string name="fun_correct_2">Terikat! ⚗️</string>
+    <string name="fun_correct_3">Otakmu sedang panas hari ini 🔥</string>
+    <string name="fun_correct_4">Jas lab: pantas kamu pakai 🥼</string>
+    <string name="fun_correct_5">Hampir eureka! Lanjutkan 💡</string>
+    <string name="fun_wrong_1">Ups, huruf itu baru saja menguap 💨</string>
+    <string name="fun_wrong_2">Tikus lab menggeleng-gelengkan kepala 🐭</string>
+    <string name="fun_wrong_3">Belum tepat. Sains itu kebanyakan mencoba lagi! 🧪</string>
+    <string name="fun_wrong_4">Yang itu cuma berdesis 🫧</string>
+    <string name="fun_wrong_5">Ilmuwan hebat pun kadang meledakkan gelas kimia 💥</string>
+    <string name="fun_wrong_6">Mikroskop tidak melihat apa pun di sana 🔬</string>
+    <string name="fun_last_life">Hati terakhir! Tangan tenang, ilmuwan 😬</string>
+    <string name="fun_solved_1">Misteri terpecahkan! 🎉</string>
+    <string name="fun_solved_2">Kasus ditutup, Detektif Ilmuwan 🕵️</string>
+    <string name="fun_solved_3">Bum! Pengetahuan didapat 💥</string>
+    <string name="fun_solved_4">Neuronmu pantas dapat camilan 🍪</string>
+    <string name="fun_solved_5">Seperti di buku pelajaran! 📚</string>
+    <string name="fun_perfect">Sempurna! Tidak ada satu huruf pun yang salah 🌟</string>
+    <string name="fun_clue_1">Petunjuk! Ceritanya makin seru 🧐</string>
+    <string name="fun_clue_2">Petunjuk segar, langsung dari lab 📜</string>
+    <string name="fun_skip_1">Dilewati! Misterinya kabur… untuk sementara 🏃</string>
+    <string name="fun_skip_2">Mundur secara taktis 🏳️</string>
+    <string name="fun_run_over_1">Permainan selesai! Lab-mu bangga padamu 🧑‍🔬</string>
+    <string name="fun_run_over_2">Eksperimen selesai. Hasil: mengesankan! 📈</string>
+    <!-- Molecule Board -->
+    <string name="fun_board_new_1">Molekul segar, langsung dari papan! 🧪</string>
+    <string name="fun_board_new_2">Atom-atomnya bilang ya! 💍</string>
+    <string name="fun_board_new_3">Tabel periodikmu bangga padamu 📋</string>
+    <string name="fun_board_new_4">Level kimia: naik 📈</string>
+    <string name="fun_board_new_5">Ikatan itu kokoh seperti batu 🪨</string>
+    <string name="fun_board_repeat_1">Déjà vu! Kamu sudah pernah membuat yang ini 🔁</string>
+    <string name="fun_board_repeat_2">Favorit lama, tetap enak 🍪</string>
+    <string name="fun_board_repeat_3">Molekul sama, kenangan baru 📸</string>
+    <string name="fun_board_miss_1">Atom-atom itu sedang tidak akur 🙅</string>
+    <string name="fun_board_miss_2">Atom-atom itu saling menolak 💔</string>
+    <string name="fun_board_miss_3">Alam belum menyetujui yang itu 📝</string>
+    <string name="fun_board_miss_4">Kreatif! Tapi lab tidak punya catatannya 🤔</string>
+    <string name="fun_board_mission_1">Misi selesai! Lab sedang berpesta 🎉</string>
+    <string name="fun_board_mission_2">Sepuluh zat baru! Panggil wartawan 📰</string>
+    <string name="fun_board_end_great_1">Papan yang hebat! Atom-atom akan membicarakannya berhari-hari 🏆</string>
+    <string name="fun_board_end_great_2">Perburuan legendaris! Silakan membungkuk 🙇</string>
+    <string name="fun_board_end_1">Perburuan yang bagus! Atom-atom menunggumu besok ⚛️</string>
+    <string name="fun_board_end_2">Setiap ahli kimia mulai dari suatu tempat. Papan besok milikmu 💪</string>
+</resources>

@@ -45,8 +45,17 @@ object AdMobInterstitial {
         )
     }
 
+    /**
+     * The ads SDK and its mediation adapters (Unity, InMobi, Pangle) do heavy set-up. Google
+     * recommends a background thread for it; on the main thread it held the first screen for
+     * several seconds on slower phones. Loading the first ad goes back to the main thread.
+     */
     private fun initializeAds(activity: Activity) {
-        MobileAds.initialize(activity.applicationContext) { load(activity) }
+        val context = activity.applicationContext
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        Thread({
+            MobileAds.initialize(context) { main.post { load(activity) } }
+        }, "ads-init").start()
     }
 
     private fun load(activity: Activity) {

@@ -6,6 +6,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import java.util.Locale
 import uk.edbetter.kemdaily.R
+import uk.edbetter.kemdaily.core.game.GameEngine
 import uk.edbetter.kemdaily.data.EverydayFact
 import uk.edbetter.kemdaily.data.MysteryCategory
 
@@ -66,7 +67,20 @@ fun localizedGameMessage(message: String): String {
     if (message.endsWith(NOT_RECOGNISED_SUFFIX)) {
         return stringResource(R.string.hunt_msg_not_recognised, message.removeSuffix(NOT_RECOGNISED_SUFFIX))
     }
+    if (message.startsWith(GameEngine.NOBLE_PREFIX)) {
+        val symbol = message.removePrefix(GameEngine.NOBLE_PREFIX)
+        return stringResource(R.string.hunt_msg_noble, uk.edbetter.kemdaily.core.chemistry.ElementCatalog.names[symbol] ?: symbol)
+    }
+    if (message.startsWith(GameEngine.CHAIN_PREFIX)) {
+        return stringResource(R.string.hunt_msg_chain, message.removePrefix(GameEngine.CHAIN_PREFIX).toIntOrNull() ?: 0)
+    }
+    if (message.startsWith(GameEngine.LOCKED_PREFIX)) {
+        return stringResource(R.string.hunt_msg_locked, message.removePrefix(GameEngine.LOCKED_PREFIX).withSubscripts())
+    }
     val id = when (message) {
+        GameEngine.MSG_CATALYST -> R.string.hunt_msg_catalyst
+        GameEngine.MSG_UNLOCKED -> R.string.hunt_msg_unlocked
+        GameEngine.MSG_FREE_HINT -> R.string.hunt_msg_free_hint
         "Choose a neighbouring tile" -> R.string.hunt_msg_choose_neighbour
         "Board refreshed — try this new layout" -> R.string.hunt_msg_board_refreshed
         "A possible discovery is glowing" -> R.string.hunt_msg_hint_glowing
@@ -92,6 +106,8 @@ fun MysteryCategory.localizedLabel(): String = stringResource(
         MysteryCategory.PLACE -> R.string.science_category_place
         MysteryCategory.DISCOVERY -> R.string.science_category_discovery
         MysteryCategory.INSTRUMENT -> R.string.science_category_instrument
+        MysteryCategory.PROCESS -> R.string.science_category_process
+        MysteryCategory.PHENOMENON -> R.string.science_category_phenomenon
     },
 )
 
@@ -103,6 +119,8 @@ fun MysteryCategory.localizedPrompt(): String = stringResource(
         MysteryCategory.PLACE -> R.string.science_prompt_place
         MysteryCategory.DISCOVERY -> R.string.science_prompt_discovery
         MysteryCategory.INSTRUMENT -> R.string.science_prompt_instrument
+        MysteryCategory.PROCESS -> R.string.science_prompt_process
+        MysteryCategory.PHENOMENON -> R.string.science_prompt_phenomenon
     },
 )
 
