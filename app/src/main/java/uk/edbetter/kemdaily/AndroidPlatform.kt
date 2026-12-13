@@ -27,7 +27,8 @@ import java.io.FileOutputStream
 import java.util.Locale
 import kotlin.concurrent.thread
 import uk.edbetter.kemdaily.ads.AdMobInterstitial
-import uk.edbetter.kemdaily.data.FirebaseScienceLeaderboardGateway
+import uk.edbetter.kemdaily.data.AndroidFirestoreClient
+import uk.edbetter.kemdaily.data.FirestoreLeaderboard
 import uk.edbetter.kemdaily.data.LocalRepository
 import uk.edbetter.kemdaily.platform.AppServices
 import uk.edbetter.kemdaily.platform.Haptic
@@ -46,7 +47,7 @@ fun localRepository(context: Context) = LocalRepository(localStore(context))
 
 class AndroidServices(private val context: Context) : AppServices {
     override val store = localStore(context)
-    override val leaderboard by lazy { FirebaseScienceLeaderboardGateway() }
+    override val leaderboard by lazy { FirestoreLeaderboard(AndroidFirestoreClient()) }
     override val lowRam: Boolean
         get() = (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
     override fun refreshReminder() = DailyReminder.refresh(context)
