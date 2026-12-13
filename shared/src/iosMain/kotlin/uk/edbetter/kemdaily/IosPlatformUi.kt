@@ -60,8 +60,8 @@ internal class IosPlatformUi(private val bridge: IosBridge) : PlatformUi {
     }
 
     override val versionName = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
-    /** App Store rules do not allow links to Google Play. */
-    override val kemistriAppLinks = emptyList<String>()
+    override val storeName = "App Store"
+    override val kemistriAppLinks = listOf("https://apps.apple.com/app/id6757977295")
 
     override fun haptic(haptic: Haptic) = when (haptic) {
         Haptic.SUCCESS -> UINotificationFeedbackGenerator().notificationOccurred(UINotificationFeedbackType.UINotificationFeedbackTypeSuccess)

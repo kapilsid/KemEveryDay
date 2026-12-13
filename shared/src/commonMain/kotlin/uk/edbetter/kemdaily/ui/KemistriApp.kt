@@ -3065,28 +3065,26 @@ private fun SettingsScreen(nav: NavHostController, viewModel: MainViewModel) {
             Text(stringResource(Res.string.settings_about), fontWeight = FontWeight.Black, fontSize = 18.sp)
             Text(stringResource(Res.string.settings_about_text), color = Navy.copy(alpha = .7f), modifier = Modifier.padding(top = 6.dp))
             TextButton({ platform.openUrl("https://www.edbetter.uk") }, contentPadding = PaddingValues(0.dp)) { Text("edbetter.uk", color = Coral, fontWeight = FontWeight.Bold) }
-            if (platform.kemistriAppLinks.isNotEmpty()) {
-                Spacer(Modifier.height(10.dp))
-                Text(stringResource(Res.string.settings_more), fontWeight = FontWeight.Black, fontSize = 18.sp)
-                Card(
-                    Modifier.fillMaxWidth().padding(top = 8.dp).clickable {
-                        platform.kemistriAppLinks.firstOrNull(platform::openUrl)
-                    },
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    shape = RoundedCornerShape(18.dp),
-                ) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painterResource(Res.drawable.kemistri_app_icon), contentDescription = null,
-                            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)),
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("Kemistri", fontWeight = FontWeight.Black, fontSize = 17.sp, color = Navy)
-                            Text(stringResource(Res.string.settings_kemistri_description), fontSize = 12.sp, color = Navy.copy(alpha = .65f))
-                        }
-                        Icon(Icons.Default.ChevronRight, stringResource(Res.string.settings_open_kemistri), tint = Coral)
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(Res.string.settings_more), fontWeight = FontWeight.Black, fontSize = 18.sp)
+            Card(
+                Modifier.fillMaxWidth().padding(top = 8.dp).clickable {
+                    platform.kemistriAppLinks.firstOrNull(platform::openUrl)
+                },
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(18.dp),
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painterResource(Res.drawable.kemistri_app_icon), contentDescription = null,
+                        modifier = Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Kemistri", fontWeight = FontWeight.Black, fontSize = 17.sp, color = Navy)
+                        Text(stringResource(Res.string.settings_kemistri_description), fontSize = 12.sp, color = Navy.copy(alpha = .65f))
                     }
+                    Icon(Icons.Default.ChevronRight, stringResource(Res.string.settings_open_kemistri, platform.storeName), tint = Coral)
                 }
             }
             Spacer(Modifier.height(24.dp))

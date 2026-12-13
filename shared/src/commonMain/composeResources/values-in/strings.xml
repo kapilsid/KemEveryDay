@@ -385,7 +385,7 @@
     <string name="settings_about_text">Kami membuat aplikasi sains seru yang mengubah rasa ingin tahu menjadi pemahaman.</string>
     <string name="settings_more">Lainnya dari EdBetter</string>
     <string name="settings_kemistri_description">Kuasai tabel periodik lewat level, reaksi, dan molekul.</string>
-    <string name="settings_open_kemistri">Buka Kemistri di Google Play</string>
+    <string name="settings_open_kemistri">Buka Kemistri di %1$s</string>
     <string name="settings_version">Versi %1$s · © 2026 EdBetter</string>
     <string name="settings_ad_privacy_unavailable">Opsi privasi iklan tidak diperlukan di perangkat ini</string>
     <string name="champions_your_score">Skor kamu</string>

@@ -385,7 +385,7 @@
     <string name="settings_about_text">ما برنامه‌های علمی سرگرم‌کننده می‌سازیم که کنجکاوی را به فهم تبدیل می‌کنند.</string>
     <string name="settings_more">برنامه‌های دیگر EdBetter</string>
     <string name="settings_kemistri_description">جدول تناوبی را با مرحله‌ها، واکنش‌ها و مولکول‌ها یاد بگیر.</string>
-    <string name="settings_open_kemistri">Kemistri را در Google Play باز کن</string>
+    <string name="settings_open_kemistri">Kemistri را در %1$s باز کن</string>
     <string name="settings_version">نسخهٔ %1$s · © 2026 EdBetter</string>
     <string name="settings_ad_privacy_unavailable">در این دستگاه نیازی به گزینه‌های حریم خصوصی تبلیغات نیست</string>
     <string name="champions_your_score">امتیاز تو</string>

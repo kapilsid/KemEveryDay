@@ -385,7 +385,7 @@
     <string name="settings_about_text">हम मज़ेदार विज्ञान ऐप बनाते हैं जो जिज्ञासा को समझ में बदल देते हैं।</string>
     <string name="settings_more">EdBetter के और ऐप</string>
     <string name="settings_kemistri_description">लेवल, अभिक्रियाओं और अणुओं से आवर्त सारणी में माहिर बनें।</string>
-    <string name="settings_open_kemistri">Google Play पर Kemistri खोलें</string>
+    <string name="settings_open_kemistri">%1$s पर Kemistri खोलें</string>
     <string name="settings_version">वर्शन %1$s · © 2026 EdBetter</string>
     <string name="settings_ad_privacy_unavailable">इस डिवाइस पर विज्ञापन गोपनीयता विकल्पों की ज़रूरत नहीं है</string>
     <string name="champions_your_score">आपका स्कोर</string>

@@ -384,7 +384,7 @@
     <string name="settings_about_text">Wir machen verspielte Wissenschafts-Apps, die Neugier in Verständnis verwandeln.</string>
     <string name="settings_more">Mehr von EdBetter</string>
     <string name="settings_kemistri_description">Meistere das Periodensystem mit Levels, Reaktionen und Molekülen.</string>
-    <string name="settings_open_kemistri">Kemistri bei Google Play öffnen</string>
+    <string name="settings_open_kemistri">Kemistri bei %1$s öffnen</string>
     <string name="settings_version">Version %1$s · © 2026 EdBetter</string>
     <string name="settings_ad_privacy_unavailable">Werbe-Datenschutzoptionen sind auf diesem Gerät nicht erforderlich</string>
     <string name="champions_your_score">Dein Ergebnis</string>

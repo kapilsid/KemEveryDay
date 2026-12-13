@@ -410,7 +410,7 @@
     <string name="settings_about_text">Creamos apps de ciencia divertidas que convierten la curiosidad en comprensión.</string>
     <string name="settings_more">Más de EdBetter</string>
     <string name="settings_kemistri_description">Domina la tabla periódica con niveles, reacciones y moléculas.</string>
-    <string name="settings_open_kemistri">Abrir Kemistri en Google Play</string>
+    <string name="settings_open_kemistri">Abrir Kemistri en %1$s</string>
     <string name="settings_version">Versión %1$s · © 2026 EdBetter</string>
     <string name="settings_ad_privacy_unavailable">Las opciones de privacidad de anuncios no son necesarias en este dispositivo</string>
     <string name="champions_your_score">Tu puntuación</string>

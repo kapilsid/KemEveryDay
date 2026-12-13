@@ -62,6 +62,7 @@ class AndroidPlatformUi(private val activity: ComponentActivity) : PlatformUi {
     }
 
     override val versionName = BuildConfig.VERSION_NAME
+    override val storeName = "Google Play"
     override val kemistriAppLinks = listOf(
         "market://details?id=com.siddbetter.mendleev",
         "https://play.google.com/store/apps/details?id=com.siddbetter.mendleev",

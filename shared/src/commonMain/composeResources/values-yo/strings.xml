@@ -385,7 +385,7 @@
     <string name="settings_about_text">A ń ṣe àwọn app sáyẹ́ǹsì alárinrin tó ń sọ ìfẹ́-láti-mọ̀ di òye.</string>
     <string name="settings_more">Púpọ̀ sí i láti EdBetter</string>
     <string name="settings_kemistri_description">Mọ tábìlì pẹ́ríọ̀dìkì dáadáa nípasẹ̀ ìpele, ìfèsì àti mọ́lẹ́kúlù.</string>
-    <string name="settings_open_kemistri">Ṣí Kemistri lórí Google Play</string>
+    <string name="settings_open_kemistri">Ṣí Kemistri lórí %1$s</string>
     <string name="settings_version">Ẹ̀dà %1$s · © 2026 EdBetter</string>
     <string name="settings_ad_privacy_unavailable">Ẹ̀rọ yìí kò nílò ààyò àṣírí ìpolówó</string>
     <string name="champions_your_score">Àmì-ẹ̀yẹ rẹ</string>

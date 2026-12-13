@@ -53,7 +53,8 @@ interface Voice {
 /** What the screens need from the phone; tied to the visible window. */
 interface PlatformUi {
     val versionName: String
-    /** Store addresses of the Kemistri app, best first. Empty hides the card (no iPhone version to link to). */
+    val storeName: String
+    /** Store addresses of the Kemistri app, best first. */
     val kemistriAppLinks: List<String>
     fun haptic(haptic: Haptic)
     /** Plays mono 16-bit sound without blocking the caller. */

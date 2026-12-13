@@ -385,7 +385,7 @@
     <string name="settings_about_text">Merakı anlayışa dönüştüren eğlenceli bilim uygulamaları yapıyoruz.</string>
     <string name="settings_more">EdBetter'dan daha fazlası</string>
     <string name="settings_kemistri_description">Seviyeler, tepkimeler ve moleküllerle periyodik tabloda ustalaş.</string>
-    <string name="settings_open_kemistri">Kemistri'yi Google Play'de aç</string>
+    <string name="settings_open_kemistri">Kemistri'yi %1$s'de aç</string>
     <string name="settings_version">Sürüm %1$s · © 2026 EdBetter</string>
     <string name="settings_ad_privacy_unavailable">Bu cihazda reklam gizliliği seçenekleri gerekmiyor</string>
     <string name="champions_your_score">Puanın</string>
