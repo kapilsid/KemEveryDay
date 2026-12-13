@@ -4,7 +4,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import uk.edbetter.kemdaily.data.LocalRepository
 import java.time.ZonedDateTime
 
 /**
@@ -26,7 +25,7 @@ object DailyReminder {
 
     /** Schedules the next reminder when the setting is on, otherwise cancels any pending one. */
     fun refresh(context: Context) {
-        if (LocalRepository(context).dailyReminderEnabled) schedule(context) else cancel(context)
+        if (localRepository(context).dailyReminderEnabled) schedule(context) else cancel(context)
     }
 
     private fun schedule(context: Context) {

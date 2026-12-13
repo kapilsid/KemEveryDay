@@ -3,7 +3,8 @@ package uk.edbetter.kemdaily.core.game
 import org.junit.Test
 import uk.edbetter.kemdaily.core.chemistry.SubstanceCatalog
 import java.io.File
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
+import uk.edbetter.kemdaily.core.time.*
 
 /**
  * Generator for the browser challenge page's reference data (not a gameplay assertion).

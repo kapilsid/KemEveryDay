@@ -5,24 +5,21 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
+import kotlinx.datetime.LocalDate
+import uk.edbetter.kemdaily.core.time.startOfWeek
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
 
-data class FirebasePlayer(val uid: String, val displayName: String)
-
 /** Firebase implementation of the combined Daily Champions leaderboard. */
 class FirebaseScienceLeaderboardGateway(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
-) : ScienceLeaderboardGateway {
-    private var player: FirebasePlayer? = null
+) : LeaderboardService {
+    private var player: LeaderboardPlayer? = null
 
-    suspend fun connect(preferredName: String?): FirebasePlayer {
+    override suspend fun connect(preferredName: String?): LeaderboardPlayer {
         val user = auth.currentUser ?: auth.signInAnonymously().await().user
             ?: error("Firebase did not return a player identity")
         val profile = firestore.collection(PLAYERS).document(user.uid).get().await()
@@ -30,22 +27,22 @@ class FirebaseScienceLeaderboardGateway(
         val displayName = storedName ?: preferredName?.takeIf(PlayerNames::isValid)
             ?: PlayerNames.generated(user.uid)
         if (storedName == null) writeProfile(user.uid, displayName)
-        return FirebasePlayer(user.uid, displayName).also { player = it }
+        return LeaderboardPlayer(user.uid, displayName).also { player = it }
     }
 
-    suspend fun updateDisplayName(displayName: String): FirebasePlayer {
+    override suspend fun updateDisplayName(displayName: String): LeaderboardPlayer {
         require(PlayerNames.isValid(displayName)) { PlayerNames.requirement }
         val current = player ?: connect(null)
         val cleaned = PlayerNames.clean(displayName)
         writeProfile(current.uid, cleaned)
-        return FirebasePlayer(current.uid, cleaned).also { player = it }
+        return LeaderboardPlayer(current.uid, cleaned).also { player = it }
     }
 
     override suspend fun submit(submission: ScienceScoreSubmission): SubmissionResult {
         val current = player ?: connect(null)
         val scoreRef = firestore.collection(SCORES).document(submission.date.toString())
             .collection(PLAYERS).document(current.uid)
-        val weekStart = submission.date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val weekStart = submission.date.startOfWeek()
         val weeklyRef = firestore.collection(WEEKLY_SCORES).document(weekStart.toString())
             .collection(PLAYERS).document(current.uid)
         return try {
@@ -161,28 +158,5 @@ class FirebaseScienceLeaderboardGateway(
         const val PLAYERS = "players"
         const val SCORES = "daily_champions"
         const val WEEKLY_SCORES = "weekly_champions"
-    }
-}
-
-object PlayerNames {
-    const val requirement = "Use 3–16 letters, numbers or spaces"
-    private val allowed = Regex("[A-Za-z0-9 ]{3,16}")
-    private val blocked = setOf("admin", "administrator", "moderator", "firebase", "edbetter", "kemistri")
-    private val adjectives = listOf("Curious", "Bright", "Clever", "Cosmic", "Brave", "Keen", "Swift", "Sunny")
-    private val nouns = listOf("Atom", "Beaker", "Flask", "Photon", "Nova", "Quark", "Comet", "Orbit")
-
-    fun clean(value: String): String = value.trim().replace(Regex(" +"), " ")
-
-    fun isValid(value: String): Boolean {
-        val cleaned = clean(value)
-        return allowed.matches(cleaned) && cleaned.lowercase(Locale.ROOT) !in blocked
-    }
-
-    fun generated(uid: String): String {
-        val hash = uid.hashCode().toUInt().toLong()
-        val adjective = adjectives[(hash % adjectives.size).toInt()]
-        val noun = nouns[((hash / adjectives.size) % nouns.size).toInt()]
-        val number = (hash % 900 + 100).toInt()
-        return "$adjective$noun$number".take(16)
     }
 }

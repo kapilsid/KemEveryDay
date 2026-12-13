@@ -7,19 +7,25 @@ import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import uk.edbetter.kemdaily.ads.AdMobInterstitial
+import uk.edbetter.kemdaily.platform.LocalPlatformUi
 import uk.edbetter.kemdaily.ui.KemistriApp
 import uk.edbetter.kemdaily.ui.MainViewModel
 import uk.edbetter.kemdaily.ui.theme.KemistriTheme
 
 class MainActivity : ComponentActivity() {
-    private val viewModel: MainViewModel by viewModels()
+    private val viewModel: MainViewModel by viewModels {
+        viewModelFactory { initializer { MainViewModel(AndroidServices(applicationContext)) } }
+    }
 
     override fun attachBaseContext(newBase: Context) {
-        val tag = newBase.getSharedPreferences("kemistri_everyday", Context.MODE_PRIVATE)
+        val tag = newBase.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
             .getString("language_tag", "system")
         super.attachBaseContext(LocaleManager.wrap(newBase, tag))
     }
@@ -28,9 +34,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Must run before the ViewModel first touches Firebase Auth or Firestore.
         AppCheckSetup.install(applicationContext)
-        KemistriAnalytics.init(applicationContext)
+        AndroidAnalytics.init(applicationContext)
         enableEdgeToEdge()
-        setContent { KemistriTheme { KemistriApp(viewModel) } }
+        val platform = AndroidPlatformUi(this)
+        setContent {
+            CompositionLocalProvider(LocalPlatformUi provides platform) { KemistriTheme { KemistriApp(viewModel) } }
+        }
         // Ads (and their consent form) start once the first-launch intro is over, so the form never covers
         // it, and a few seconds after the first screen, so they never slow the start. An ad is only needed
         // after a finished Daily board.

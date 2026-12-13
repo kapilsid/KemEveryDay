@@ -11,9 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import uk.edbetter.kemdaily.data.LocalRepository
-import java.time.LocalDate
-import java.time.ZoneOffset
+import uk.edbetter.kemdaily.core.time.todayUtcDate
 
 /** Shows the daily reminder, then schedules the following day. */
 class DailyReminderReceiver : BroadcastReceiver() {
@@ -24,7 +22,7 @@ class DailyReminderReceiver : BroadcastReceiver() {
             Intent.ACTION_TIMEZONE_CHANGED,
             -> DailyReminder.refresh(context)
             else -> {
-                if (LocalRepository(context).dailyReminderEnabled && !alreadyPlayedToday(context) && canNotify(context)) {
+                if (localRepository(context).dailyReminderEnabled && !alreadyPlayedToday(context) && canNotify(context)) {
                     notify(context)
                 }
                 DailyReminder.refresh(context)
@@ -34,7 +32,7 @@ class DailyReminderReceiver : BroadcastReceiver() {
 
     /** The Daily board's date is UTC, so a finished board for today means there is nothing to nudge. */
     private fun alreadyPlayedToday(context: Context): Boolean =
-        LocalRepository(context).dailyHistory().containsKey(LocalDate.now(ZoneOffset.UTC))
+        localRepository(context).dailyHistory().containsKey(todayUtcDate())
 
     private fun canNotify(context: Context): Boolean =
         Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(
@@ -44,7 +42,7 @@ class DailyReminderReceiver : BroadcastReceiver() {
     private fun notify(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         // Show the reminder in the language the player chose inside the app.
-        val localized = LocaleManager.wrap(context, LocalRepository(context).languageTag)
+        val localized = LocaleManager.wrap(context, localRepository(context).languageTag)
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(
                 NotificationChannel(
