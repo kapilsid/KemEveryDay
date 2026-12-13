@@ -1,6 +1,7 @@
 package uk.edbetter.kemdaily.platform
 
 import android.content.SharedPreferences
+import androidx.compose.ui.window.DialogProperties
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -36,3 +37,5 @@ class SharedPreferencesStore(private val prefs: SharedPreferences) : KeyValueSto
         override fun apply() = editor.apply()
     }
 }
+
+actual val fullScreenDialog = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)

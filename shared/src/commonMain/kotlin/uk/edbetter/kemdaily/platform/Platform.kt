@@ -2,6 +2,7 @@ package uk.edbetter.kemdaily.platform
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -75,6 +76,9 @@ interface PlatformUi {
 }
 
 val LocalPlatformUi = staticCompositionLocalOf<PlatformUi> { error("No PlatformUi provided") }
+
+/** A dialog that covers the whole screen, behind the status bar too. */
+expect val fullScreenDialog: DialogProperties
 
 /** The language now in use for text and dates, such as "en". */
 expect fun currentLanguage(): String

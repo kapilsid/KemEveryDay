@@ -1,5 +1,7 @@
 package uk.edbetter.kemdaily.platform
 
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.number
@@ -61,3 +63,7 @@ class UserDefaultsStore(private val defaults: NSUserDefaults) : KeyValueStore {
         override fun apply() = Unit
     }
 }
+
+@OptIn(ExperimentalComposeUiApi::class)
+actual val fullScreenDialog =
+    DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false, usePlatformInsets = false)

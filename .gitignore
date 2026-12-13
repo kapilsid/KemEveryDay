@@ -14,3 +14,9 @@
 /firestore-tests/node_modules/
 /firestore-debug.log
 /app/release/
+
+# iOS
+/iosApp/KemistriEveryday/GoogleService-Info.plist
+xcuserdata/
+*.xcuserstate
+/iosApp/build/

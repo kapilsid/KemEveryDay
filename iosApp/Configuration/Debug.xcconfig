@@ -1,0 +1,4 @@
+#include "Shared.xcconfig"
+// Google's public test ads. Real ads must never be tapped while developing.
+ADMOB_APP_ID = ca-app-pub-3940256099942544~1458002511
+ADMOB_INTERSTITIAL_ID = ca-app-pub-3940256099942544/4411468910

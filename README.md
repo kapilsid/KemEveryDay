@@ -1,6 +1,8 @@
 # Kemistri Everyday
 
-Standalone Android app for EdBetter with application ID `uk.edbetter.kemdaily`.
+Standalone Android and iPhone app for EdBetter with application ID `uk.edbetter.kemdaily`.
+
+The game, content and screens are in `shared/` (Kotlin Multiplatform and Compose Multiplatform). `app/` is the Android app and `iosApp/` is the iPhone app. See `docs/IOS_RELEASE.md` to run or release the iPhone version.
 
 The application intentionally runs in portrait orientation. Its board, discovery tray, daily cards, and one-handed controls are designed around a consistent portrait play area.
 

@@ -1,12 +1,5 @@
 package uk.edbetter.kemdaily.ui
 
-import uk.edbetter.kemdaily.platform.LocalPlatformUi
-import uk.edbetter.kemdaily.platform.Voice
-import uk.edbetter.kemdaily.platform.VoiceActor
-import uk.edbetter.kemdaily.platform.textNow
-import uk.edbetter.kemdaily.resources.*
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.DrawableResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -45,12 +38,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -76,14 +69,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import uk.edbetter.kemdaily.platform.LocalPlatformUi
+import uk.edbetter.kemdaily.platform.Voice
+import uk.edbetter.kemdaily.platform.VoiceActor
+import uk.edbetter.kemdaily.platform.fullScreenDialog
+import uk.edbetter.kemdaily.platform.textNow
+import uk.edbetter.kemdaily.resources.*
 import uk.edbetter.kemdaily.ui.theme.Green
 import uk.edbetter.kemdaily.ui.theme.Navy
 
@@ -208,7 +208,7 @@ fun IntroComic(
         if (!playing || !sound) voice.stop()
     }
 
-    Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
+    Dialog(onDismissRequest = onDone, properties = fullScreenDialog) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2B1D14), Color(0xFF4A3220), Color(0xFF6B4A2E))))) {
             Study()
             if (finished) {
