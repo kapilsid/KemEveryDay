@@ -32,14 +32,28 @@ Debug builds always show Google's test ads.
    Google's test IDs are there.
 6. **AdMob > Privacy & messaging**: add the iOS app to the European regulations message. Do not also publish an IDFA
    message: the app already shows Apple's tracking question itself, straight after the consent form.
-7. **Challenge links**: publish the file below at `https://www.edbetter.uk/.well-known/apple-app-site-association`
-   (no file extension, served as `application/json`, no redirect). Until then the links open the web page as usual.
+7. **Challenge links**: `https://www.edbetter.uk/.well-known/apple-app-site-association` already serves the Kemistri
+   app. Replace it with the version below, which keeps Kemistri and adds this app. Until then the links open the web
+   page as usual.
 
 ```json
 {
   "applinks": {
     "details": [
-      { "appIDs": ["TEAMID.uk.edbetter.kemdaily"], "components": [{ "/": "/everyday/challenge/*" }] }
+      {
+        "appIDs": ["ZQHNBDS5C7.uk.edbetter.kemistri"],
+        "components": [
+          { "/": "/kemistri/challenge/*", "comment": "Kemistri friend challenges" },
+          { "/": "/kemistri/challenge", "comment": "Kemistri friend challenges" }
+        ]
+      },
+      {
+        "appIDs": ["ZQHNBDS5C7.uk.edbetter.kemdaily"],
+        "components": [
+          { "/": "/everyday/challenge/*", "comment": "Kemistri Everyday friend challenges" },
+          { "/": "/everyday/challenge", "comment": "Kemistri Everyday friend challenges" }
+        ]
+      }
     ]
   }
 }
@@ -80,5 +94,4 @@ kind of advertising.
 
 **Category:** Games > Puzzle, or Education. **Devices:** iPhone only, portrait.
 
-**Listing text:** reuse `app/src/main/playstore/listing/en-GB`. The subtitle allows 30 characters, for example
-*Daily chemistry puzzles*. Screenshots must be 6.9-inch iPhone screenshots (1320 x 2868).
+**Listing text and screenshots:** `iosApp/AppStore/`.

@@ -3,4 +3,4 @@ PRODUCT_NAME = KemistriEveryday
 MARKETING_VERSION = 1.0.0
 CURRENT_PROJECT_VERSION = 1
 // The Apple Developer team that signs the app. Choose it in Xcode > Signing & Capabilities.
-DEVELOPMENT_TEAM =
+DEVELOPMENT_TEAM = ZQHNBDS5C7
